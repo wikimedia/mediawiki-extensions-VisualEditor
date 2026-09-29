@@ -101,6 +101,42 @@ mw.editcheck.sanitizeStatsvLabel = function ( value ) {
 };
 
 /**
+ * Normalize a category or template title to its main text form
+ *
+ * @param {string} title
+ * @return {string}
+ */
+mw.editcheck.normalizeTitle = function ( title ) {
+	const mwTitle = mw.Title.newFromText( title );
+	return mwTitle ? mwTitle.getMainText() : title;
+};
+
+/**
+ * @typedef {Object} mw.editcheck.PageData
+ * @property {string[]} categories
+ * @property {string[]} templates
+ */
+
+/**
+ * Synchronously read the given target's talk page categories/templates
+ *
+ * The data is fetched server-side, as part of the same VisualEditor metadata
+ * request that's already made before the editor sets up (see
+ * ApiVisualEditor.php and ve.init.mw.ArticleTarget#parseMetadata), so it is
+ * always present by the time any edit-check code can run -- there is nothing
+ * to wait for here.
+ *
+ * @param {ve.init.mw.ArticleTarget} [target]
+ * @return {mw.editcheck.PageData}
+ */
+mw.editcheck.getTalkPageData = function ( target ) {
+	return {
+		categories: ( target && target.talkPageCategories ) || [],
+		templates: ( target && target.talkPageTemplates ) || []
+	};
+};
+
+/**
  * Add click tracking to all links in an element
  *
  * @param {jQuery} $element Element containing links

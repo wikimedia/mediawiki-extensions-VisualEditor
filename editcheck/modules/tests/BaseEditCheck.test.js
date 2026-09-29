@@ -701,6 +701,113 @@ QUnit.test( 'doesConfigMatch treats hasTemplate and lacksTemplate false as unset
 	);
 } );
 
+QUnit.test( 'doesConfigMatch respects talkPageInCategory and talkPageNotInCategory', ( assert ) => {
+	const cases = [
+		{
+			categories: [ 'Foo' ],
+			talkPageInCategory: [ 'Foo' ],
+			talkPageNotInCategory: [],
+			matches: true,
+			description: 'matches when talk page is in required category'
+		},
+		{
+			categories: [ 'Foo' ],
+			talkPageInCategory: [ 'foo' ],
+			talkPageNotInCategory: [],
+			matches: true,
+			description: 'matches when talkPageInCategory is normalized'
+		},
+		{
+			categories: [ 'Foo' ],
+			talkPageInCategory: [],
+			talkPageNotInCategory: [ 'Foo' ],
+			matches: false,
+			description: 'does not match when talk page is in a forbidden category'
+		},
+		{
+			categories: [ 'Bar' ],
+			talkPageInCategory: [ 'Foo' ],
+			talkPageNotInCategory: [],
+			matches: false,
+			description: 'does not match when talk page is in none of the required categories'
+		},
+		{
+			categories: [ 'Bar' ],
+			talkPageInCategory: [],
+			talkPageNotInCategory: [ 'Foo' ],
+			matches: true,
+			description: 'matches when talk page is not in any forbidden categories'
+		}
+	];
+
+	cases.forEach( ( caseItem ) => {
+		const target = { talkPageCategories: caseItem.categories, talkPageTemplates: [] };
+
+		assert.strictEqual(
+			mw.editcheck.BaseEditCheck.static.doesConfigMatch(
+				ve.extendObject( {}, mw.editcheck.BaseEditCheck.static.defaultConfig, {
+					talkPageInCategory: caseItem.talkPageInCategory,
+					talkPageNotInCategory: caseItem.talkPageNotInCategory
+				} ),
+				undefined,
+				target
+			),
+			caseItem.matches,
+			caseItem.description
+		);
+	} );
+} );
+
+QUnit.test( 'doesConfigMatch respects talkPageHasTemplate and talkPageLacksTemplate', ( assert ) => {
+	const cases = [
+		{
+			templates: [ 'Foo' ],
+			talkPageHasTemplate: [ 'Foo' ],
+			talkPageLacksTemplate: [],
+			matches: true,
+			description: 'matches when talk page has required template'
+		},
+		{
+			templates: [ 'Foo' ],
+			talkPageHasTemplate: [],
+			talkPageLacksTemplate: [ 'Foo' ],
+			matches: false,
+			description: 'does not match when talk page has a forbidden template'
+		},
+		{
+			templates: [ 'Bar' ],
+			talkPageHasTemplate: [ 'Foo' ],
+			talkPageLacksTemplate: [],
+			matches: false,
+			description: 'does not match when talk page has none of the required templates'
+		},
+		{
+			templates: [ 'Bar' ],
+			talkPageHasTemplate: [],
+			talkPageLacksTemplate: [ 'Foo' ],
+			matches: true,
+			description: 'matches when talk page lacks any forbidden templates'
+		}
+	];
+
+	cases.forEach( ( caseItem ) => {
+		const target = { talkPageCategories: [], talkPageTemplates: caseItem.templates };
+
+		assert.strictEqual(
+			mw.editcheck.BaseEditCheck.static.doesConfigMatch(
+				ve.extendObject( {}, mw.editcheck.BaseEditCheck.static.defaultConfig, {
+					talkPageHasTemplate: caseItem.talkPageHasTemplate,
+					talkPageLacksTemplate: caseItem.talkPageLacksTemplate
+				} ),
+				undefined,
+				target
+			),
+			caseItem.matches,
+			caseItem.description
+		);
+	} );
+} );
+
 QUnit.test( 'doesConfigMatch applies account/editcount config by mode', ( assert ) => {
 	const baseConfig = ve.extendObject( {}, mw.editcheck.BaseEditCheck.static.defaultConfig, {
 		showAsCheck: true,
@@ -800,6 +907,7 @@ QUnit.test( 'doesConfigMatch applies account/editcount config by mode', ( assert
 			assert.strictEqual(
 				mw.editcheck.BaseEditCheck.static.doesConfigMatch(
 					ve.extendObject( {}, baseConfig, caseItem.config ),
+					undefined,
 					undefined,
 					suggestion
 				),

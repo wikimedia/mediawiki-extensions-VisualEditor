@@ -447,6 +447,9 @@ ve.init.mw.ArticleTarget.prototype.parseMetadata = function ( response ) {
 	this.canEdit = data.canEdit;
 	this.wouldautocreate = data.wouldautocreate;
 
+	this.talkPageCategories = data.talkPageCategories || [];
+	this.talkPageTemplates = data.talkPageTemplates || [];
+
 	// When docRevId is `undefined` it indicates that the page doesn't exist
 	let docRevId;
 	const aboutDoc = this.doc.documentElement && this.doc.documentElement.getAttribute( 'about' );
@@ -631,6 +634,8 @@ ve.init.mw.ArticleTarget.prototype.storeDocState = function ( html ) {
 			// `result` is not used
 			starttimestamp: this.startTimeStamp,
 			switched: this.switched,
+			talkPageCategories: this.talkPageCategories,
+			talkPageTemplates: this.talkPageTemplates,
 			wouldautocreate: this.wouldautocreate
 		}
 	}, html );
@@ -2545,6 +2550,8 @@ ve.init.mw.ArticleTarget.prototype.getWikitextDataPromiseForDoc = function ( mod
 		data.protectedClasses = this.protectedClasses;
 		// `result` is not used
 		data.starttimestamp = this.startTimeStamp;
+		data.talkPageCategories = this.talkPageCategories;
+		data.talkPageTemplates = this.talkPageTemplates;
 		data.wouldautocreate = this.wouldautocreate;
 		// Wrap up like a response object as that is what dataPromise is expected to be
 		return { visualeditoredit: data };

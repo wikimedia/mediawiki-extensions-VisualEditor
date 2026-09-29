@@ -227,3 +227,23 @@ QUnit.test( 'mergeConfigs', ( assert ) => {
 		assert.deepEqual( configs, caseItem.configs, caseItem.msg + ': inputs are not changed' );
 	} );
 } );
+
+QUnit.test( 'getTalkPageData', ( assert ) => {
+	assert.deepEqual(
+		mw.editcheck.getTalkPageData( { talkPageCategories: [ 'Foo' ], talkPageTemplates: [ 'Bar' ] } ),
+		{ categories: [ 'Foo' ], templates: [ 'Bar' ] },
+		'reads categories/templates straight off the given target, synchronously'
+	);
+
+	assert.deepEqual(
+		mw.editcheck.getTalkPageData( {} ),
+		{ categories: [], templates: [] },
+		'defaults to empty arrays when the target has no talk page fields set'
+	);
+
+	assert.deepEqual(
+		mw.editcheck.getTalkPageData(),
+		{ categories: [], templates: [] },
+		'defaults to empty arrays when there is no target'
+	);
+} );

@@ -55,6 +55,8 @@ class ApiVisualEditorTest extends ApiTestCase {
 			'protectedClasses',
 			'basetimestamp',
 			'starttimestamp',
+			'talkPageCategories',
+			'talkPageTemplates',
 			'oldid',
 			'blockinfo',
 			'wouldautocreate',

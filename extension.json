@@ -203,7 +203,9 @@
 				"LinkBatchFactory",
 				"RestrictionStore",
 				"TextboxBuilder",
-				"VisualEditor.ParsoidClientFactory"
+				"VisualEditor.ParsoidClientFactory",
+				"ConnectionProvider",
+				"LinksMigration"
 			]
 		},
 		"visualeditoredit": {

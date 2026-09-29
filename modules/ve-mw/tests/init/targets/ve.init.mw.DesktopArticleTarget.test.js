@@ -91,6 +91,8 @@ QUnit.test( 'init', ( assert ) => {
 				protectedClasses: '',
 				basetimestamp: '20161119005107',
 				starttimestamp: '20180831122319',
+				talkPageCategories: [ 'Some category' ],
+				talkPageTemplates: [ 'Some template' ],
 				oldid: 1804,
 				blockinfo: null,
 				wouldautocreate: false,

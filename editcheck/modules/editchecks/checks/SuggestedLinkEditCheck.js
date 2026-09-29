@@ -106,7 +106,7 @@ mw.editcheck.SuggestedLinkEditCheck.prototype.onDocumentChange = function ( surf
 		const documentModel = surfaceModel.getDocument();
 		if ( extraConfig ) {
 			// Growth config can change the category/template checks which ran earlier
-			if ( !this.constructor.static.doesConfigMatch( extraConfig, documentModel, this.includeSuggestions ) ) {
+			if ( !this.constructor.static.doesConfigMatch( extraConfig, documentModel, this.target, this.includeSuggestions ) ) {
 				return null;
 			}
 			// This will affect the output of getModifiedRanges (and is okay

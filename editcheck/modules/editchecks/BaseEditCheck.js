@@ -165,10 +165,11 @@ mw.editcheck.BaseEditCheck.static.getModeConfigValue = function ( configValue, s
  *
  * @param {Object} config Configuration options
  * @param {ve.dm.Document} [documentModel] if attached to a known document
+ * @param {ve.init.mw.ArticleTarget} [target] Current target, needed for talk-page config filters
  * @param {boolean} [suggestion=false] Whether we are checking for suggestion mode
  * @return {boolean} Whether the config matches
  */
-mw.editcheck.BaseEditCheck.static.doesConfigMatch = function ( config, documentModel = undefined, suggestion = false ) {
+mw.editcheck.BaseEditCheck.static.doesConfigMatch = function ( config, documentModel = undefined, target = undefined, suggestion = false ) {
 	const show = suggestion ? config.showAsSuggestion : config.showAsCheck;
 	if ( !show && !mw.editcheck.experimental ) {
 		return false;
@@ -239,10 +240,7 @@ mw.editcheck.BaseEditCheck.static.doesConfigMatch = function ( config, documentM
 				} );
 			}, 'editcheck-categories' );
 
-			const normalizeTitle = ( title ) => {
-				const mwTitle = mw.Title.newFromText( title );
-				return mwTitle ? mwTitle.getMainText() : title;
-			};
+			const normalizeTitle = mw.editcheck.normalizeTitle;
 
 			const inCategory = ( config.inCategory || [] ).map( normalizeTitle );
 			const notInCategory = ( config.notInCategory || [] ).map( normalizeTitle );
@@ -283,6 +281,44 @@ mw.editcheck.BaseEditCheck.static.doesConfigMatch = function ( config, documentM
 			}
 			if ( config.lacksTemplate && config.lacksTemplate.some(
 				( template ) => templates.has( template )
+			) ) {
+				return false;
+			}
+		}
+	}
+	if (
+		config.talkPageInCategory || config.talkPageNotInCategory ||
+		config.talkPageHasTemplate || config.talkPageLacksTemplate
+	) {
+		// Fetched server-side as part of the page's VE metadata, so this is always
+		// already available.
+		const talkPageData = mw.editcheck.getTalkPageData( target );
+		if ( config.talkPageInCategory || config.talkPageNotInCategory ) {
+			const talkPageInCategory = ( config.talkPageInCategory || [] ).map( mw.editcheck.normalizeTitle );
+			const talkPageNotInCategory = ( config.talkPageNotInCategory || [] ).map( mw.editcheck.normalizeTitle );
+
+			if ( talkPageInCategory.length && !talkPageData.categories.some(
+				( category ) => talkPageInCategory.includes( category )
+			) ) {
+				return false;
+			}
+			if ( talkPageNotInCategory.length && talkPageData.categories.some(
+				( category ) => talkPageNotInCategory.includes( category )
+			) ) {
+				return false;
+			}
+		}
+		if ( config.talkPageHasTemplate || config.talkPageLacksTemplate ) {
+			const talkPageHasTemplate = config.talkPageHasTemplate || [];
+			const talkPageLacksTemplate = config.talkPageLacksTemplate || [];
+
+			if ( talkPageHasTemplate.length && !talkPageHasTemplate.some(
+				( template ) => talkPageData.templates.includes( template )
+			) ) {
+				return false;
+			}
+			if ( talkPageLacksTemplate.length && talkPageLacksTemplate.some(
+				( template ) => talkPageData.templates.includes( template )
 			) ) {
 				return false;
 			}
@@ -450,7 +486,7 @@ mw.editcheck.BaseEditCheck.prototype.canBeShown = function ( documentModel = und
 	if ( this.config.ignoreDisambiguationPages && mw.config.get( 'wgVisualEditorPageIsDisambiguation' ) ) {
 		return false;
 	}
-	if ( !this.constructor.static.doesConfigMatch( this.config, documentModel, suggestion ) ) {
+	if ( !this.constructor.static.doesConfigMatch( this.config, documentModel, this.target, suggestion ) ) {
 		return false;
 	}
 	return true;

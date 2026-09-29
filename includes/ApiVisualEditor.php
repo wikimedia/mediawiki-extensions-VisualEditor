@@ -20,6 +20,7 @@ use MediaWiki\Content\Transform\ContentTransformer;
 use MediaWiki\Content\WikitextContent;
 use MediaWiki\Context\DerivativeContext;
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Deferred\LinksUpdate\CategoryLinksTable;
 use MediaWiki\EditPage\EditPage;
 use MediaWiki\EditPage\IntroMessageBuilder;
 use MediaWiki\EditPage\PreloadedContentBuilder;
@@ -29,6 +30,7 @@ use MediaWiki\Html\Html;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Language\RawMessage;
 use MediaWiki\Linker\LinkRenderer;
+use MediaWiki\Linker\LinksMigration;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\MainConfigNames;
 use MediaWiki\MediaWikiServices;
@@ -55,6 +57,7 @@ use MediaWiki\Watchlist\WatchlistLabelStore;
 use MediaWiki\Watchlist\WatchlistManager;
 use Wikimedia\Assert\Assert;
 use Wikimedia\ParamValidator\ParamValidator;
+use Wikimedia\Rdbms\IConnectionProvider;
 use Wikimedia\Stats\StatsFactory;
 
 class ApiVisualEditor extends ApiBase {
@@ -82,6 +85,8 @@ class ApiVisualEditor extends ApiBase {
 		private readonly RestrictionStore $restrictionStore,
 		private readonly TextboxBuilder $textboxBuilder,
 		private readonly VisualEditorParsoidClientFactory $parsoidClientFactory,
+		private readonly IConnectionProvider $connectionProvider,
+		private readonly LinksMigration $linksMigration,
 	) {
 		parent::__construct( $main, $name );
 		$this->setLogger( LoggerFactory::getInstance( 'VisualEditor' ) );
@@ -181,6 +186,50 @@ class ApiVisualEditor extends ApiBase {
 	}
 
 	/**
+	 * Fetch the categories/templates of the given page's talk page, for EditCheck's
+	 * talk-page-based config filters (talkPageInCategory, talkPageHasTemplate, etc.)
+	 *
+	 * @param Title $title
+	 * @return array{categories: string[], templates: string[]}
+	 */
+	private function getTalkPageLinks( Title $title ): array {
+		$result = [ 'categories' => [], 'templates' => [] ];
+		$talkTitle = $title->isTalkPage() ? null : $title->getTalkPageIfDefined();
+		$talkId = $talkTitle ? $talkTitle->getArticleID() : 0;
+		if ( !$talkId ) {
+			return $result;
+		}
+
+		$dbr = $this->connectionProvider->getReplicaDatabase( CategoryLinksTable::VIRTUAL_DOMAIN );
+
+		$queryInfo = $this->linksMigration->getQueryInfo( 'categorylinks' );
+		$result['categories'] = $dbr->newSelectQueryBuilder()
+			->select( 'lt_title' )
+			->tables( $queryInfo['tables'] )
+			->joinConds( $queryInfo['joins'] )
+			->where( [ 'cl_from' => $talkId, 'lt_namespace' => NS_CATEGORY ] )
+			->caller( __METHOD__ )
+			->fetchFieldValues();
+
+		$queryInfo = $this->linksMigration->getQueryInfo( 'templatelinks' );
+		$result['templates'] = $dbr->newSelectQueryBuilder()
+			->select( 'lt_title' )
+			->tables( $queryInfo['tables'] )
+			->joinConds( $queryInfo['joins'] )
+			->where( [ 'tl_from' => $talkId, 'lt_namespace' => NS_TEMPLATE ] )
+			->caller( __METHOD__ )
+			->fetchFieldValues();
+
+		return array_map(
+			static fn ( array $dbKeys ) => array_map(
+				static fn ( string $dbKey ) => strtr( $dbKey, '_', ' ' ),
+				$dbKeys
+			),
+			$result
+		);
+	}
+
+	/**
 	 * Run wikitext through the parser's Pre-Save-Transform
 	 *
 	 * @param Title $title The title of the page to use as the parsing context
@@ -231,6 +280,16 @@ class ApiVisualEditor extends ApiBase {
 				// and save dialog checkboxes. (T307852)
 				// FIXME Don't write to globals! Eww.
 				RequestContext::getMain()->setTitle( $title );
+
+				// Fetch the talk page's categories/templates for EditCheck's talk-page-based
+				// config filters (talkPageInCategory, talkPageHasTemplate, etc.); not needed
+				// when EditCheck is disabled, or in source mode, where EditCheck is disabled entirely.
+				$talkPageCategories = [];
+				$talkPageTemplates = [];
+				if ( $params['paction'] !== 'wikitext' && $this->getConfig()->get( 'VisualEditorEditCheck' ) ) {
+					[ 'categories' => $talkPageCategories, 'templates' => $talkPageTemplates ] =
+						$this->getTalkPageLinks( $title );
+				}
 
 				$preloaded = false;
 				$restbaseHeaders = null;
@@ -493,6 +552,8 @@ class ApiVisualEditor extends ApiBase {
 					'protectedClasses' => implode( ' ', $protectedClasses ),
 					'result' => 'success', // probably unused?
 					'starttimestamp' => wfTimestampNow(),
+					'talkPageCategories' => $talkPageCategories,
+					'talkPageTemplates' => $talkPageTemplates,
 					'wouldautocreate' => $wouldautocreate,
 				];
 				// phpcs:enable

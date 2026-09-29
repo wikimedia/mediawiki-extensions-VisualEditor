@@ -191,6 +191,22 @@
 					"description": "Suppress the check when the edited document includes any of these templates.",
 					"$ref": "#/definitions/optionalStringArray"
 				},
+				"talkPageInCategory": {
+					"description": "Require the page's talk page to belong to at least one of these categories.",
+					"$ref": "#/definitions/optionalStringArray"
+				},
+				"talkPageNotInCategory": {
+					"description": "Suppress the check when the page's talk page belongs to any of these categories.",
+					"$ref": "#/definitions/optionalStringArray"
+				},
+				"talkPageHasTemplate": {
+					"description": "Require the page's talk page to include at least one of these templates. Unlike the document-level hasTemplate check, this also matches templates transcluded indirectly through another template.",
+					"$ref": "#/definitions/optionalStringArray"
+				},
+				"talkPageLacksTemplate": {
+					"description": "Suppress the check when the page's talk page includes any of these templates. Unlike the document-level lacksTemplate check, this also matches templates transcluded indirectly through another template.",
+					"$ref": "#/definitions/optionalStringArray"
+				},
 				"extraNamespaces": {
 					"$ref": "#/definitions/namespaceConfig"
 				}
