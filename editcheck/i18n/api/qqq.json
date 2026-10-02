@@ -6,5 +6,8 @@
 		]
 	},
 	"apihelp-editcheckreferenceurl-summary": "{{doc-apihelp-summary|editcheckreferenceurl}}",
-	"apihelp-editcheckreferenceurl-param-url": "{{doc-apihelp-param|editcheckreferenceurl|url}}"
+	"apihelp-editcheckreferenceurl-extended-description": "{{doc-apihelp-extended-description|editcheckreferenceurl}}",
+	"apihelp-editcheckreferenceurl-param-url": "{{doc-apihelp-param|editcheckreferenceurl|url}}",
+	"apihelp-editcheckreferenceurl-param-page": "{{doc-apihelp-param|editcheckreferenceurl|page}}",
+	"apihelp-editcheckreferenceurl-param-source": "{{doc-apihelp-param|editcheckreferenceurl|source}}"
 }

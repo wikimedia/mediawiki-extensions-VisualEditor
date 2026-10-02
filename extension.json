@@ -223,6 +223,10 @@
 		},
 		"editcheckreferenceurl": {
 			"class": "MediaWiki\\Extension\\VisualEditor\\EditCheck\\ApiEditCheckReferenceUrl",
+			"services": [
+				"HookContainer",
+				"TitleFactory"
+			],
 			"optional_services": [
 				"AbuseFilterBlockedDomainStorage",
 				"AbuseFilterBlockedDomainValidator"

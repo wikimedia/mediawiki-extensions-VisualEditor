@@ -88,6 +88,7 @@ ve.ui.MWExternalLinkAnnotationWidget.prototype.getValidity = function () {
 				return ( new mw.Api().get( {
 					action: 'editcheckreferenceurl',
 					url,
+					source: 'link',
 					formatversion: 2
 				} ) ).then( ( reliabilityResults ) => {
 					if ( reliabilityResults && reliabilityResults.editcheckreferenceurl[ url ] === 'blocked' ) {

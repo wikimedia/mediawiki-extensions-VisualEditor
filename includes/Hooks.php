@@ -154,7 +154,7 @@ class Hooks implements
 		private readonly UrlUtils $urlUtils,
 		private readonly UserOptionsManager $userOptionsManager,
 		private readonly WikiPageFactory $wikiPageFactory,
-		HookContainer $hookContainer,
+		private readonly HookContainer $hookContainer,
 		ConfigFactory $configFactory,
 		private readonly ?MobileContext $mobileFrontendContext,
 	) {
@@ -1162,7 +1162,7 @@ class Hooks implements
 			),
 			'thumbLimits' => $coreConfig->get( 'ThumbLimits' ),
 			'galleryOptions' => $coreConfig->get( 'GalleryOptions' ),
-			'editCheckReliabilityAvailable' => ApiEditCheckReferenceUrl::isAvailable(),
+			'editCheckReliabilityAvailable' => ApiEditCheckReferenceUrl::isAvailable( $this->hookContainer ),
 			'namespacesWithSubpages' => $namespacesWithSubpagesEnabled,
 			'specialBooksources' => urldecode( SpecialPage::getTitleFor( 'Booksources' )->getPrefixedURL() ),
 			'cirrusSearchLookup' => $this->extensionRegistry->isLoaded( 'CirrusSearch' ),

@@ -11,8 +11,10 @@ namespace MediaWiki\Extension\VisualEditor;
  * @license MIT
  */
 
+use MediaWiki\Context\IContextSource;
 use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\Page\PageReference;
 use MediaWiki\Page\ProperPageIdentity;
 use MediaWiki\Skin\Skin;
 use MediaWiki\User\UserIdentity;
@@ -22,6 +24,7 @@ class VisualEditorHookRunner implements
 	VisualEditorApiVisualEditorEditPostSaveHook,
 	VisualEditorBeforeEditorHook,
 	VisualEditorEditCheckReadSuggestionsIndicatorHook,
+	VisualEditorEditCheckReferenceUrlHook,
 	VisualEditorRegisterChangeTagsHook
 {
 
@@ -94,6 +97,23 @@ class VisualEditorHookRunner implements
 		$this->hookContainer->run( 'VisualEditorEditCheckReadSuggestionsIndicator', [
 			$skin,
 			&$indicator
+		], [ 'abortable' => false ] );
+	}
+
+	/** @inheritDoc */
+	public function onVisualEditorEditCheckReferenceUrl(
+		string $url,
+		?PageReference $page,
+		?string $source,
+		IContextSource $context,
+		array &$verdicts
+	): void {
+		$this->hookContainer->run( 'VisualEditorEditCheckReferenceUrl', [
+			$url,
+			$page,
+			$source,
+			$context,
+			&$verdicts
 		], [ 'abortable' => false ] );
 	}
 }

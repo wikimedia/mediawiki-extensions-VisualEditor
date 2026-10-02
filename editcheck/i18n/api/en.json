@@ -6,5 +6,8 @@
 		]
 	},
 	"apihelp-editcheckreferenceurl-summary": "Check the status of a URL for use as a reference.",
-	"apihelp-editcheckreferenceurl-param-url": "URL to check."
+	"apihelp-editcheckreferenceurl-extended-description": "Extensions can refuse or discourage a URL, with a reason. The reasons are under <var>editcheckreferenceurl-reasons</var>, keyed by URL. Each reason has the message, the name of the handler that gave it, and can have the label of a link.",
+	"apihelp-editcheckreferenceurl-param-url": "URL to check.",
+	"apihelp-editcheckreferenceurl-param-page": "Page being edited, so that extensions can apply rules specific to it.",
+	"apihelp-editcheckreferenceurl-param-source": "Feature that is checking the URL, e.g. \"citation\" or \"link\". Extensions can use it to decide whether their rules apply."
 }

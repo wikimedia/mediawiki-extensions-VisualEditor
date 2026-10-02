@@ -2,8 +2,10 @@
 
 namespace MediaWiki\Extension\VisualEditor\Tests;
 
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\VisualEditor\VisualEditorHookRunner;
 use MediaWiki\HookContainer\HookContainer;
+use MediaWiki\Language\RawMessage;
 use MediaWiki\Page\PageIdentityValue;
 use MediaWiki\User\UserIdentityValue;
 use MediaWikiUnitTestCase;
@@ -79,6 +81,33 @@ class VisualEditorHookRunnerTest extends MediaWikiUnitTestCase {
 		$tags = [];
 		$runner->onVisualEditorRegisterChangeTags( $tags );
 		$this->assertSame( [ 'some-tag' ], $tags );
+	}
+
+	public function testEditCheckReferenceUrlHook() {
+		$verdict = [ 'result' => 'blocked', 'message' => new RawMessage( 'reason' ) ];
+		$container = $this->createNoOpMock( HookContainer::class, [ 'run' ] );
+		$container->expects( $this->once() )
+			->method( 'run' )
+			->with(
+				'VisualEditorEditCheckReferenceUrl',
+				$this->isType( 'array' ),
+				[ 'abortable' => false ]
+			)
+			->willReturnCallback( static function ( $name, $args ) use ( $verdict ) {
+				$args[4][] = $verdict;
+				return true;
+			} );
+		$runner = new VisualEditorHookRunner( $container );
+
+		$verdicts = [];
+		$runner->onVisualEditorEditCheckReferenceUrl(
+			'https://example.org',
+			null,
+			null,
+			$this->createNoOpMock( RequestContext::class ),
+			$verdicts
+		);
+		$this->assertSame( [ $verdict ], $verdicts );
 	}
 
 }
