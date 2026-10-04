@@ -60,3 +60,21 @@ $specialPageAliases['uk'] = [
 $specialPageAliases['ur'] = [
 	'CollabPad' => [ 'مشترکہ پیڈ' ],
 ];
+
+/** Chinese (中文) */
+$specialPageAliases['zh'] = [
+	'CollabPad' => [ 'CollabPad' ],
+	'EditChecks' => [ 'EditChecks' ],
+];
+
+/** Simplified Chinese (中文（简体）) */
+$specialPageAliases['zh-hans'] = [
+	'CollabPad' => [ '协作板' ],
+	'EditChecks' => [ '编辑检查' ],
+];
+
+/** Traditional Chinese (中文（繁體）) */
+$specialPageAliases['zh-hant'] = [
+	'CollabPad' => [ '協作板' ],
+	'EditChecks' => [ '編輯檢查' ],
+];
