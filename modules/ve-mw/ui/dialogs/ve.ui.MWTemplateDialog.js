@@ -192,6 +192,40 @@ ve.ui.MWTemplateDialog.prototype.onAddParameter = function ( param ) {
 			page.updateSize();
 		}
 	}
+
+	if ( page instanceof ve.ui.MWParameterPage && !this.isReadOnly() ) {
+		this.setUpParameterPage( page );
+	}
+};
+
+/**
+ * Let extensions add content and checks to the page of a parameter
+ *
+ * @private
+ * @param {ve.ui.MWParameterPage} page
+ * @fires ve.init.mw.Target#templateParameterPageSetup
+ */
+ve.ui.MWTemplateDialog.prototype.setUpParameterPage = function ( page ) {
+	// Pages are rebuilt, e.g. when template parts are reordered. The value from the first
+	// time is the one the parameter had when the dialog opened.
+	if ( !this.originalValues.has( page.parameter ) ) {
+		this.originalValues.set( page.parameter, page.parameter.getValue().trim() );
+	}
+
+	ve.init.target.emit( 'templateParameterPageSetup', {
+		parameter: page.parameter,
+		spec: page.spec,
+		$container: page.$field,
+		$overlay: this.$overlay,
+		getValue: () => page.valueInput.getValue().trim(),
+		originalValue: this.originalValues.get( page.parameter ),
+		setInvalid: ( invalid ) => {
+			if ( page.valueInput.setValidityFlag ) {
+				page.valueInput.setValidityFlag( !invalid );
+			}
+		},
+		addCheck: page.addValueCheck.bind( page )
+	} );
 };
 
 /**
@@ -304,13 +338,47 @@ ve.ui.MWTemplateDialog.prototype.initialize = function () {
 };
 
 /**
+ * Run the checks that extensions registered for the values of parameters. Only values
+ * that changed since the dialog opened are checked.
+ *
+ * @protected
+ * @return {Promise} Settled when all checks are settled. Rejected when a check is rejected.
+ */
+ve.ui.MWTemplateDialog.prototype.checkParameterValues = function () {
+	const isChanged = ( page ) => page.valueInput.getValue().trim() !== this.originalValues.get( page.parameter );
+	const pages = this.bookletLayout.stackLayout.getItems().filter(
+		( page ) => page instanceof ve.ui.MWParameterPage && page.valueChecks.length && isChanged( page )
+	);
+	if ( !pages.length ) {
+		return Promise.resolve();
+	}
+	const errors = [];
+	this.pushPending();
+	// Wait for all checks, so that Done is not available again while a check runs
+	return Promise.all( pages.map(
+		( page ) => page.checkValue().catch( ( error ) => {
+			errors.push( error );
+		} )
+	) ).then( () => {
+		this.popPending();
+		if ( errors.length ) {
+			throw errors[ 0 ];
+		}
+	} );
+};
+
+/**
  * If the user has left blank required parameters, confirm that they actually want to do this.
  * If no required parameters were left blank, or if they were but the user decided to go ahead
- *  anyway, the returned deferred will be resolved.
- * Otherwise, the returned deferred will be rejected.
+ *  anyway, the checks of parameter values run (see #checkParameterValues), and the
+ *  returned promise is resolved when they pass.
+ * Otherwise, the returned promise will be rejected.
+ *
+ * Dialogs with their own process to apply the template, such as Cite's citation dialog,
+ * call this, so they run the checks of parameter values too.
  *
  * @private
- * @return {jQuery.Deferred}
+ * @return {jQuery.Promise}
  */
 ve.ui.MWTemplateDialog.prototype.checkRequiredParameters = function () {
 	const blankRequired = [],
@@ -376,7 +444,7 @@ ve.ui.MWTemplateDialog.prototype.checkRequiredParameters = function () {
 	} else {
 		deferred.resolve();
 	}
-	return deferred.promise();
+	return deferred.promise().then( () => this.checkParameterValues() );
 };
 
 /**
@@ -447,6 +515,8 @@ ve.ui.MWTemplateDialog.prototype.getSetupProcess = function ( data = {} ) {
 			// Properties
 			this.loaded = false;
 			this.altered = false;
+			// Values of the parameters when the dialog opened
+			this.originalValues = new Map();
 			ve.init.target.activeTemplateDialogIsCitation = this.isCitation;
 			this.transclusionModel = new ve.dm.MWTransclusionModel( this.getFragment().getDocument() );
 

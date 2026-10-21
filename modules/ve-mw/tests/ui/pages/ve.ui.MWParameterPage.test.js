@@ -132,3 +132,53 @@ QUnit.test( 'containsSomeValue', ( assert ) => {
 		assert.strictEqual( page.containsSomeValue(), expected, message );
 	} );
 } );
+
+QUnit.test( 'checkValue', async function ( assert ) {
+	const transclusion = new ve.dm.MWTransclusionModel(),
+		template = new ve.dm.MWTemplateModel( transclusion, {} ),
+		makePage = () => new ve.ui.MWParameterPage(
+			new ve.dm.MWParameterModel( template, 'url', ' https://example.org/page ' ),
+			{ $overlay: $( '<div>' ) }
+		),
+		page = makePage();
+
+	await page.checkValue();
+	assert.true( true, 'without checks, it resolves' );
+
+	const check = this.sandbox.stub().returns( ve.createDeferred().resolve().promise() );
+	page.addValueCheck( check );
+	await page.checkValue();
+	assert.true( check.calledOnceWithExactly( 'https://example.org/page' ), 'a check gets the trimmed value' );
+
+	page.addValueCheck( () => ve.createDeferred().reject().promise() );
+	await page.checkValue().then(
+		() => assert.true( false, 'it rejects' ),
+		() => assert.true( true, 'when a check rejects, it rejects' )
+	);
+
+	const slow = ve.createDeferred(),
+		waiting = makePage();
+	let settled = false;
+	waiting.addValueCheck( () => Promise.reject( new Error( 'Refused' ) ) );
+	waiting.addValueCheck( () => slow.promise() );
+	const result = waiting.checkValue().catch( () => {
+		settled = true;
+	} );
+	// Let the rejected check settle
+	await new Promise( ( resolve ) => {
+		setTimeout( resolve );
+	} );
+	assert.false( settled, 'when a check rejects early, it waits for the other checks' );
+	slow.resolve();
+	await result;
+	assert.true( settled, 'and rejects when they are settled' );
+
+	const throwing = makePage();
+	throwing.addValueCheck( () => {
+		throw new Error( 'Broken check' );
+	} );
+	await throwing.checkValue().then(
+		() => assert.true( false, 'it rejects' ),
+		() => assert.true( true, 'when a check throws, it rejects' )
+	);
+} );

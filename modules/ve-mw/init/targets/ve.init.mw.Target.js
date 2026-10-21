@@ -45,6 +45,39 @@ OO.inheritClass( ve.init.mw.Target, ve.init.Target );
  * @event ve.init.mw.Target#teardown
  */
 
+/**
+ * Fired when the template dialog sets up the page of a parameter, unless the dialog is
+ * read-only. It fires again when the dialog rebuilds the page, e.g. when template parts
+ * are reordered.
+ *
+ * Extensions can add content under the field, and checks that run when the editor
+ * applies the template. A check runs only when the value changed since the dialog
+ * opened. A rejected promise keeps the dialog open. The dialog shows nothing, so the
+ * check shows why.
+ *
+ *     mw.hook( 've.newTarget' ).add( ( target ) => {
+ *         target.on( 'templateParameterPageSetup', ( field ) => {
+ *             if ( field.parameter.getName() !== 'url' ) {
+ *                 return;
+ *             }
+ *             field.$container.append( $( '<p>' ).text( 'Use a reliable source' ) );
+ *             field.addCheck( ( value ) => checkUrl( value ) );
+ *         } );
+ *     } );
+ *
+ * @event ve.init.mw.Target#templateParameterPageSetup
+ * @param {Object} field
+ * @param {ve.dm.MWParameterModel} field.parameter
+ * @param {ve.dm.MWTemplateSpecModel} field.spec Specification of the template
+ * @param {jQuery} field.$container Container under the field
+ * @param {jQuery} field.$overlay Overlay for popups
+ * @param {Function} field.getValue Get the current value, trimmed
+ * @param {string} field.originalValue Value, trimmed, when the dialog opened
+ * @param {Function} field.setInvalid Mark the field as invalid, or not, with a boolean
+ * @param {Function} field.addCheck Add a check. It is called with the trimmed value, and
+ *  returns a promise.
+ */
+
 /* Static Properties */
 
 /**

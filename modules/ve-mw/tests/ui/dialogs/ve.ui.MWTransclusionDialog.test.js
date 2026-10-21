@@ -97,3 +97,163 @@
 		} );
 	} );
 }
+
+{
+	/**
+	 * @param {string} name Parameter name
+	 * @param {string} [value] Value of the parameter
+	 * @return {ve.dm.MWParameterModel}
+	 */
+	const makeParameter = ( name, value = '' ) => {
+		const template = new ve.dm.MWTemplateModel( new ve.dm.MWTransclusionModel(), {} );
+		template.getSpec().setTemplateData( {
+			params: { url: { type: 'url' }, title: {} }
+		} );
+		return new ve.dm.MWParameterModel( template, name, value );
+	};
+
+	/**
+	 * A template dialog with only what adding a parameter needs
+	 *
+	 * @param {boolean} [readOnly]
+	 * @return {ve.ui.MWTemplateDialog}
+	 */
+	const makeDialog = ( readOnly = false ) => Object.assign( Object.create( ve.ui.MWTemplateDialog.prototype ), {
+		$overlay: $( '<div>' ),
+		loaded: false,
+		originalValues: new Map(),
+		bookletLayout: { addPages: () => {} },
+		transclusionModel: { getIndex: () => 0 },
+		isReadOnly: () => readOnly,
+		onHasValueChange: () => {},
+		pushPending: () => {},
+		popPending: () => {}
+	} );
+
+	/**
+	 * Add pages to a dialog, and give them to a handler of templateParameterPageSetup
+	 *
+	 * @param {ve.ui.MWTemplateDialog} dialog
+	 * @param {Function} handler
+	 * @param {...ve.dm.MWParameterModel} parameters
+	 * @return {ve.ui.MWParameterPage[]}
+	 */
+	const addPages = ( dialog, handler, ...parameters ) => {
+		const pages = [];
+		dialog.bookletLayout = {
+			addPages: ( added ) => pages.push( ...added ),
+			stackLayout: { getItems: () => pages }
+		};
+		ve.init.target.on( 'templateParameterPageSetup', handler );
+		try {
+			parameters.forEach( ( parameter ) => dialog.onAddParameter( parameter ) );
+		} finally {
+			ve.init.target.off( 'templateParameterPageSetup', handler );
+		}
+		return pages;
+	};
+
+	QUnit.test( 'templateParameterPageSetup event', function ( assert ) {
+		const handler = this.sandbox.spy(),
+			url = makeParameter( 'url', 'https://example.org/old' );
+
+		addPages( makeDialog( true ), handler, url );
+		assert.true( handler.notCalled, 'not fired when the dialog is read-only' );
+
+		const dialog = makeDialog(),
+			[ titlePage, urlPage ] = addPages( dialog, handler, makeParameter( 'title', 'A title' ), url );
+		assert.strictEqual( handler.callCount, 2, 'fired for each parameter' );
+		assert.strictEqual( handler.firstCall.args[ 0 ].parameter, titlePage.parameter, 'parameter' );
+
+		const field = handler.secondCall.args[ 0 ];
+		assert.strictEqual( field.parameter, url, 'parameter' );
+		assert.strictEqual( field.spec, urlPage.spec, 'specification of the template' );
+		assert.strictEqual( field.$container[ 0 ], urlPage.$field[ 0 ], 'container under the field' );
+		assert.strictEqual( field.$overlay, dialog.$overlay, 'overlay' );
+		assert.strictEqual( field.originalValue, 'https://example.org/old', 'original value' );
+		assert.strictEqual( field.getValue(), 'https://example.org/old', 'current value' );
+
+		field.setInvalid( true );
+		assert.true( urlPage.valueInput.hasFlag( 'invalid' ), 'the field can be marked as invalid' );
+		field.setInvalid( false );
+		assert.false( urlPage.valueInput.hasFlag( 'invalid' ), 'and as valid again' );
+
+		// The page is rebuilt with a changed value, e.g. when parts are reordered
+		url.setValue( 'https://example.org/new' );
+		addPages( dialog, handler, url );
+		assert.strictEqual( handler.thirdCall.args[ 0 ].originalValue, 'https://example.org/old',
+			'the original value is the value when the dialog opened' );
+		assert.strictEqual( handler.thirdCall.args[ 0 ].getValue(), 'https://example.org/new', 'current value' );
+	} );
+
+	QUnit.test( 'checkParameterValues', async function ( assert ) {
+		const dialog = Object.assign( makeDialog(), {
+				pushPending: this.sandbox.spy(),
+				popPending: this.sandbox.spy()
+			} ),
+			check = this.sandbox.stub().returns( Promise.resolve() ),
+			[ page ] = addPages( dialog, ( field ) => field.addCheck( check ),
+				makeParameter( 'url', 'https://example.org/old' ) );
+
+		await dialog.checkParameterValues();
+		assert.true( check.notCalled, 'an unchanged value is not checked' );
+		assert.true( dialog.pushPending.notCalled, 'without checks to run, Done goes on at once' );
+
+		page.valueInput.setValue( ' https://example.org/new ' );
+		await dialog.checkParameterValues();
+		assert.true( check.calledOnceWithExactly( 'https://example.org/new' ), 'a changed value is checked, trimmed' );
+
+		page.addValueCheck( () => Promise.reject( new Error( 'Refused' ) ) );
+		await dialog.checkParameterValues().then(
+			() => assert.true( false, 'Done stops' ),
+			() => assert.true( true, 'a rejected check stops Done' )
+		);
+		assert.strictEqual( dialog.pushPending.callCount, 2, 'pending while checks run' );
+		assert.strictEqual( dialog.popPending.callCount, dialog.pushPending.callCount,
+			'the dialog is not pending after the checks' );
+	} );
+
+	QUnit.test( 'checkParameterValues waits for all checks', async function ( assert ) {
+		const dialog = Object.assign( makeDialog(), {
+				pushPending: this.sandbox.spy(),
+				popPending: this.sandbox.spy()
+			} ),
+			slow = ve.createDeferred(),
+			pages = addPages( dialog, ( field ) => field.addCheck(
+				field.parameter.getName() === 'url' ?
+					() => Promise.reject( new Error( 'Refused' ) ) :
+					() => slow.promise()
+			), makeParameter( 'url' ), makeParameter( 'title' ) );
+		pages.forEach( ( page ) => page.valueInput.setValue( 'https://example.org/page' ) );
+
+		let settled = false;
+		const result = dialog.checkParameterValues().catch( () => {
+			settled = true;
+		} );
+		// Let the rejected check settle
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve );
+		} );
+		assert.false( settled, 'a rejected check does not stop Done before the other checks are settled' );
+		assert.true( dialog.popPending.notCalled, 'the dialog stays pending' );
+
+		slow.resolve();
+		await result;
+		assert.true( settled, 'it rejects when all checks are settled' );
+		assert.true( dialog.popPending.calledOnce, 'the dialog is not pending after the checks' );
+	} );
+
+	QUnit.test( 'checkRequiredParameters runs the checks of parameter values', async function ( assert ) {
+		const dialog = makeDialog(),
+			check = this.sandbox.stub().callsFake( () => Promise.reject( new Error( 'Refused' ) ) ),
+			[ page ] = addPages( dialog, ( field ) => field.addCheck( check ), makeParameter( 'url' ) );
+		page.valueInput.setValue( 'https://example.org/page' );
+
+		// Cite's citation dialog applies the template with its own process, which calls this
+		await dialog.checkRequiredParameters().then(
+			() => assert.true( false, 'it rejects' ),
+			() => assert.true( true, 'a rejected check rejects it' )
+		);
+		assert.true( check.calledOnceWithExactly( 'https://example.org/page' ), 'the check runs' );
+	} );
+}

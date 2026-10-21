@@ -37,6 +37,8 @@ ve.ui.MWParameterPage = function VeUiMWParameterPage( parameter, config ) {
 	this.defaultValue = parameter.getDefaultValue();
 	this.exampleValue = parameter.getExampleValue();
 	this.hasValue = null;
+	// Functions that extensions register to check the value
+	this.valueChecks = [];
 
 	this.$info = $( '<div>' );
 	this.$field = $( '<div>' );
@@ -314,6 +316,39 @@ ve.ui.MWParameterPage.prototype.onValueInputChange = function () {
 		this.hasValue = !!value;
 		this.emit( 'hasValueChange', this.parameter.getId(), this.hasValue );
 	}
+};
+
+/**
+ * Register a check of the value, which runs when the editor applies the template
+ *
+ * @param {Function} check Called with the trimmed value. It returns a promise. A rejected
+ *  promise, or an error, keeps the dialog open. The dialog shows nothing, so the check
+ *  shows why.
+ */
+ve.ui.MWParameterPage.prototype.addValueCheck = function ( check ) {
+	this.valueChecks.push( check );
+};
+
+/**
+ * Run the registered checks of the value
+ *
+ * @return {Promise} Settled when all checks are settled. Rejected when a check is rejected.
+ */
+ve.ui.MWParameterPage.prototype.checkValue = function () {
+	const value = this.valueInput.getValue().trim(),
+		errors = [];
+	// A check that throws rejects too, and does not stop the other checks
+	return Promise.all( this.valueChecks.map(
+		( check ) => new Promise( ( resolve ) => {
+			resolve( check( value ) );
+		} ).catch( ( error ) => {
+			errors.push( error );
+		} )
+	) ).then( () => {
+		if ( errors.length ) {
+			throw errors[ 0 ];
+		}
+	} );
 };
 
 /**
