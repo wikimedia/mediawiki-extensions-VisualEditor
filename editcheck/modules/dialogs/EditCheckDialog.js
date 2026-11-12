@@ -657,9 +657,32 @@ ve.ui.EditCheckDialog.prototype.navigateToAdjacentAction = function ( next ) {
 	const action = this.currentActions[ offset ];
 	this.setCurrentAction( action || null, true );
 	if ( action ) {
+		if ( OO.ui.isMobile() ) {
+			this.playActionRollInAnimation( action.widget, next );
+		}
 		this.controller.setIgnoreNextSelectionChange();
 		action.select( this.surface, false, false );
 	}
+};
+
+/**
+ * Play the mobile pagination roll entrance animation on an action widget (T441148).
+ *
+ * @param {mw.editcheck.EditCheckActionWidget} widget Widget being revealed
+ * @param {boolean} next True to animate entering from below (next), false from above (previous)
+ */
+ve.ui.EditCheckDialog.prototype.playActionRollInAnimation = function ( widget, next ) {
+	const $element = widget.$element;
+	const rollInClasses = 've-ui-editCheckActionWidget-rollIn-next ve-ui-editCheckActionWidget-rollIn-previous';
+
+	$element.removeClass( rollInClasses );
+	// eslint-disable-next-line no-unused-expressions
+	$element[ 0 ].offsetWidth;
+	$element.addClass( next ? 've-ui-editCheckActionWidget-rollIn-next' : 've-ui-editCheckActionWidget-rollIn-previous' );
+
+	$element.one( 'animationend', () => {
+		$element.removeClass( rollInClasses );
+	} );
 };
 
 /**

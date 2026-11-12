@@ -428,6 +428,10 @@ mw.editcheck.EditCheckActionWidget.prototype.toggleCollapse = function ( collaps
 	this.collapsed = collapsed !== undefined ? collapsed : !this.collapsed;
 	this.$element.toggleClass( 've-ui-editCheckActionWidget-collapsed', this.collapsed );
 
+	if ( this.collapsed ) {
+		this.$element.removeClass( 've-ui-editCheckActionWidget-rollIn-next ve-ui-editCheckActionWidget-rollIn-previous' );
+	}
+
 	if ( this.collapsed && previousState !== this.collapsed && this.feedbackDeferred ) {
 		this.feedbackDeferred.reject();
 	}
