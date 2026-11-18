@@ -126,5 +126,10 @@
 #page-actions-edit,
 #page-actions-ve-edit {
 	.ext-editcheck-read-indicator( 24px, 12px );
+
+	// Minerva shows the label from this width, so put the indicator after it
+	@media ( min-width: @min-width-breakpoint-desktop ) {
+		.ext-editcheck-read-indicator-position( calc( 100% - 10px ), 12px );
+	}
 }
 /* stylelint-enable selector-max-id */
