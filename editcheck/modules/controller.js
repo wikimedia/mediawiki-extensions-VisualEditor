@@ -259,6 +259,9 @@ Controller.prototype.setup = function () {
 		this.surface.getView().connect( this, {
 			position: 'onPositionDebounced'
 		} );
+		this.surface.getView().getSelectionManager().connect( this, {
+			gutterClick: 'onGutterClick'
+		} );
 		this.surface.getModel().connect( this, {
 			// The less-frequent undoStackChange is used for updating actions
 			undoStackChange: 'onUndoStackChangeDebounced',
@@ -1291,6 +1294,30 @@ Controller.prototype.focusActionForSelection = function () {
 };
 
 /**
+ * Handle gutterClick events from the selection manager (desktop only)
+ *
+ * Focus the action of the highlight, as a click on its sidebar card does.
+ *
+ * @param {string} name Name of the selection group
+ * @param {ve.dm.Selection} selection Selection that the gutter belongs to
+ */
+Controller.prototype.onGutterClick = function ( name, selection ) {
+	if ( this.inBeforeSave ) {
+		return;
+	}
+	const action = this.filterActionsForDisplay( this.getActions() ).find(
+		( candidate ) => name === 'editCheck-inactive-' + candidate.getType() &&
+			candidate.getHighlightSelections().some( ( highlightSelection ) => highlightSelection.equals( selection ) )
+	);
+	if ( !action ) {
+		return;
+	}
+	this.focusAction( action, true );
+	this.setIgnoreNextSelectionChange();
+	action.select( this.surface );
+};
+
+/**
  * Whether to ignore the next select event that is received
  *
  * @param {boolean} [ignore=true]
@@ -1723,6 +1750,7 @@ Controller.prototype.drawSelections = function () {
 	const inactiveOptions = {
 		showGutter,
 		showRects: true,
+		clickableGutter: true,
 		wrapperClass: 've-ce-surface-selections-editCheck-inactive'
 	};
 
