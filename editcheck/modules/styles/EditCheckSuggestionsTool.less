@@ -1,29 +1,26 @@
 @import 'mediawiki.skin.variables.less';
 @import 'mediawiki.mixins.less';
 
-/* Add lightbulb rays when active (don't attempt in Monobook/Apex where icon placement is different). */
-body:not( .skin-monobook ) .oo-ui-tool-name-editCheckSuggestions {
-	& > .oo-ui-tool-link > .oo-ui-iconElement-icon::before {
-		content: '';
-		display: block;
-		height: 100%;
-		/* Difference between icon width (20) and overlay width (26) divided by 2 to center */
-		margin: 0 -3px;
-		background: url( images/lightbulb-rays.svg ) 50% 50% no-repeat;
-		/* Animation */
-		background-size: 50%;
-		opacity: 0;
-		transition-property: background-size, opacity;
-		transition-duration: @transition-duration-medium;
-	}
-
-	&.oo-ui-tool-active > .oo-ui-tool-link > .oo-ui-iconElement-icon::before {
-		background-size: 100%;
-		opacity: 1;
-	}
-}
-
 .oo-ui-tool-name-editCheckSuggestions {
+	/* Colours of the rays and the badge when the tool is active */
+	--ve-editCheckSuggestionsTool-color: @color-progressive;
+	--ve-editCheckSuggestionsTool-badge-background-color: @background-color-progressive-subtle;
+
+	/* Empty state (0 suggestions): no progressive colour */
+	&.ve-ui-editCheckSuggestionsTool-empty {
+		--ve-editCheckSuggestionsTool-color: @color-base;
+		--ve-editCheckSuggestionsTool-badge-background-color: @background-color-base;
+
+		&.oo-ui-widget-enabled.oo-ui-tool-active > .oo-ui-tool-link {
+			background-color: transparent;
+			color: inherit;
+
+			&:hover {
+				background-color: @background-color-interactive;
+			}
+		}
+	}
+
 	& > .oo-ui-tool-link > .oo-ui-iconElement-icon::after {
 		content: attr( data-count );
 		display: block;
@@ -51,14 +48,53 @@ body:not( .skin-monobook ) .oo-ui-tool-name-editCheckSuggestions {
 	}
 
 	&.oo-ui-tool-active > .oo-ui-tool-link > .oo-ui-iconElement-icon::after {
-		background-color: @background-color-progressive-subtle;
-		border-color: @border-color-progressive;
-		color: @color-progressive;
+		background-color: var( --ve-editCheckSuggestionsTool-badge-background-color );
+		border-color: var( --ve-editCheckSuggestionsTool-color );
+		color: var( --ve-editCheckSuggestionsTool-color );
 	}
 
 	/* Hide when no count set yet, or count is 0 and tool isn't active */
 	& > .oo-ui-tool-link > .oo-ui-iconElement-icon:not( [ data-count ] )::after,
 	&:not( .oo-ui-tool-active ) > .oo-ui-tool-link > .oo-ui-iconElement-icon[ data-count='0' ]::after {
 		display: none;
+	}
+}
+
+/* Add lightbulb rays when active (don't attempt in Monobook/Apex where icon placement is different). */
+body:not( .skin-monobook ) .oo-ui-tool-name-editCheckSuggestions {
+	& > .oo-ui-tool-link > .oo-ui-iconElement-icon::before {
+		content: '';
+		display: block;
+		height: 100%;
+		/* Difference between icon width (20) and overlay width (26) divided by 2 to center */
+		margin: 0 -3px;
+		background-color: var( --ve-editCheckSuggestionsTool-color );
+		/* Safari 12.1 supports only the prefixed mask properties */
+		-webkit-mask-image: url( images/lightbulb-rays.svg );
+		mask-image: url( images/lightbulb-rays.svg );
+		-webkit-mask-position: 50% 50%;
+		mask-position: 50% 50%;
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
+		/* Animation */
+		-webkit-mask-size: 50% auto;
+		mask-size: 50% auto;
+		opacity: 0;
+		transition-property: -webkit-mask-size, mask-size, opacity;
+		transition-duration: @transition-duration-medium;
+	}
+
+	/* Forced colours mode replaces the background colour, so the masked rays do not show. Use the text colour. */
+	@media ( forced-colors: active ) {
+		& > .oo-ui-tool-link > .oo-ui-iconElement-icon::before {
+			forced-color-adjust: none;
+			background-color: CanvasText;
+		}
+	}
+
+	&.oo-ui-tool-active > .oo-ui-tool-link > .oo-ui-iconElement-icon::before {
+		-webkit-mask-size: 100% auto;
+		mask-size: 100% auto;
+		opacity: 1;
 	}
 }

@@ -82,6 +82,8 @@ function Controller( target, config ) {
 
 	// These are not in clearState as we may want them to persist when switching sections (surface reload)
 	this.lastAvailableSuggestionCount = 0;
+	// Total suggestion count from the last update, or null if no update has happened yet
+	this.lastSuggestionCount = null;
 
 	// Suggestion discoverability attention effects
 	// Set lazily by #scheduleAttentionIdleTimer, once we know edit checks can run on this page
@@ -287,6 +289,7 @@ Controller.prototype.setup = function () {
 			}
 		} ).always( () => {
 			this.inSetup = null;
+			this.applyFinalSuggestionCount();
 		} ), 100 );
 
 		this.scheduleAttentionIdleTimer();
@@ -510,7 +513,20 @@ Controller.prototype.toggleSuggestionsVisible = function () {
 	this.inSetup = true;
 	return this.refresh().always( () => {
 		this.inSetup = null;
+		this.applyFinalSuggestionCount();
 	} );
+};
+
+/**
+ * Show the suggestion count once a setup-style refresh has finished
+ *
+ * A count of 0 is ignored while checks are still running in setup, so apply it here,
+ * after all checks have finished.
+ */
+Controller.prototype.applyFinalSuggestionCount = function () {
+	if ( this.surface && this.lastSuggestionCount !== null ) {
+		this.updateSuggestionCountDebounced( this.lastSuggestionCount );
+	}
 };
 
 /**
@@ -541,6 +557,7 @@ Controller.prototype.updateSuggestionCount = function ( count ) {
 			'data-count',
 			ve.msg( 'editcheck-toolbar-suggestions-count', Math.min( 100, count ) )
 		);
+		suggestionsModeTool.setEmpty( count === 0 );
 	}
 };
 
@@ -1443,7 +1460,8 @@ Controller.prototype.updateSuggestionIndicators = function ( actions ) {
 		this.editFullPageIndicatorBottom.toggle( placement.hasBelow );
 	}
 
-	// Ignore a count of 0 during initial setup
+	this.lastSuggestionCount = suggestionCount;
+	// Ignore a count of 0 during initial setup; #applyFinalSuggestionCount applies it afterwards
 	if ( !( this.inSetup && suggestionCount === 0 ) ) {
 		this.updateSuggestionCountDebounced( suggestionCount );
 	}

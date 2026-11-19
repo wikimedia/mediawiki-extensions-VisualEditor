@@ -927,8 +927,9 @@ QUnit.test( 'clearState stops the auto-dismiss of system messages', async ( asse
 QUnit.test( 'updateSuggestionIndicators excludes system check actions from the suggestion count', ( assert ) => {
 	const { controller, factory, surfaceModel } = makeStubCheckController( { checks: [], suggestions: [] } );
 	factory.register( mw.editcheck.SystemMessageEditCheck );
+	let shownCount = null;
 	controller.updateSuggestionCountDebounced = ( count ) => {
-		controller.lastSuggestionCount = count;
+		shownCount = count;
 	};
 
 	const normalCheck = factory.create( 'stub', controller );
@@ -949,5 +950,42 @@ QUnit.test( 'updateSuggestionIndicators excludes system check actions from the s
 
 	controller.updateSuggestionIndicators( [ suggestion, systemMessage ] );
 
-	assert.strictEqual( controller.lastSuggestionCount, 1, 'The system message does not count as a suggestion' );
+	assert.strictEqual( shownCount, 1, 'The system message does not count as a suggestion' );
+} );
+
+QUnit.test( 'A count of 0 found during setup is shown once setup ends', ( assert ) => {
+	const { controller } = makeStubCheckController( { checks: [], suggestions: [] } );
+	const counts = [];
+	controller.updateSuggestionCountDebounced = ( count ) => counts.push( count );
+	controller.lastSuggestionCount = null;
+
+	controller.applyFinalSuggestionCount();
+	assert.deepEqual( counts, [], 'Nothing is shown before any count is known' );
+
+	controller.inSetup = true;
+	controller.updateSuggestionIndicators( [] );
+	assert.deepEqual( counts, [], 'A count of 0 is not shown during setup' );
+
+	controller.inSetup = null;
+	controller.applyFinalSuggestionCount();
+	assert.deepEqual( counts, [ 0 ], 'The count of 0 is shown once setup ends' );
+} );
+
+QUnit.test( 'updateSuggestionCount sets the empty state of the toolbar tool', ( assert ) => {
+	const { controller } = makeStubCheckController( { checks: [], suggestions: [] } );
+	const tool = {
+		$icon: $( '<span>' ),
+		setEmpty: ( empty ) => {
+			tool.empty = empty;
+		}
+	};
+	controller.target.getToolbar = () => ( { tools: { editCheckSuggestions: tool } } );
+
+	controller.updateSuggestionCount( 0 );
+	assert.strictEqual( tool.$icon.attr( 'data-count' ), ve.msg( 'editcheck-toolbar-suggestions-count', 0 ), 'Count is 0' );
+	assert.true( tool.empty, 'Tool is empty with 0 suggestions' );
+
+	controller.updateSuggestionCount( 3 );
+	assert.strictEqual( tool.$icon.attr( 'data-count' ), ve.msg( 'editcheck-toolbar-suggestions-count', 3 ), 'Count is 3' );
+	assert.false( tool.empty, 'Tool is not empty with suggestions' );
 } );
