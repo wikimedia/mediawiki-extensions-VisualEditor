@@ -242,19 +242,24 @@ function loadConfigId() {
 }
 
 /**
- * Load the HTML content for a page.
+ * Load the HTML content for a page, and the talk page data for it.
  *
  * @param {string} pageName The name of the page.
  * @param {number} requestId The request ID.
  * @param {string} [parsoidHtml] The Parsoid HTML content.
- * @return {jQuery.Promise<Object>} A promise that resolves with the HTML content (`html`)
- *  and the revision rendered (`revId`), which is null for posted HTML.
+ * @return {Promise<Object>} A promise that resolves with the HTML content (`html`),
+ *  the revision rendered (`revId`), which is null for posted HTML, and
+ *  `talkPageData` (see #loadTalkPageData).
  */
 function loadHtml( pageName, requestId, parsoidHtml ) {
 	let htmlPromise;
 	if ( typeof parsoidHtml === 'string' ) {
 		publishHeadlessProgress( `Request ${ requestId } using posted Parsoid HTML`, requestId );
-		htmlPromise = Promise.resolve( { html: parsoidHtml, revId: null } );
+		htmlPromise = loadTalkPageData( pageName, requestId ).then( ( talkPageData ) => ( {
+			html: parsoidHtml,
+			revId: null,
+			talkPageData
+		} ) );
 	} else {
 		publishHeadlessProgress( `Request ${ requestId } fetching Parsoid HTML`, requestId );
 		htmlPromise = mw.libs.ve.targetLoader.requestParsoidData(
@@ -270,7 +275,23 @@ function loadHtml( pageName, requestId, parsoidHtml ) {
 			if ( !data || typeof data.content !== 'string' ) {
 				throw new Error( 'Invalid or empty parsoid response' );
 			}
-			return { html: data.content, revId: data.oldid || null };
+			const revId = data.oldid || null;
+			if ( Array.isArray( data.talkPageCategories ) && Array.isArray( data.talkPageTemplates ) ) {
+				return {
+					html: data.content,
+					revId,
+					talkPageData: {
+						categories: data.talkPageCategories,
+						templates: data.talkPageTemplates
+					}
+				};
+			}
+			// The response does not include the talk page data, so get it separately
+			return loadTalkPageData( pageName, requestId ).then( ( talkPageData ) => ( {
+				html: data.content,
+				revId,
+				talkPageData
+			} ) );
 		} );
 	}
 	return htmlPromise;
@@ -319,6 +340,53 @@ function getCheckNames() {
 		} );
 	} );
 	return checkNames;
+}
+
+/**
+ * Load the categories and templates of the talk page of a page.
+ *
+ * Use this only when no action=visualeditor response supplies the data.
+ * The format agrees with ApiVisualEditor::getTalkPageLinks: names without
+ * a namespace prefix.
+ *
+ * @param {string} pageName The name of the page.
+ * @param {number} requestId The request ID.
+ * @return {Promise<Object>} Promise for an object with `categories` and `templates`,
+ *  each a list of strings
+ */
+function loadTalkPageData( pageName, requestId ) {
+	const data = { categories: [], templates: [] };
+	const title = mw.Title.newFromText( pageName );
+	const talkTitle = title.isTalkPage() ? null : title.getTalkPage();
+	if ( !talkTitle ) {
+		return Promise.resolve( data );
+	}
+	publishHeadlessProgress( `Request ${ requestId } fetching talk page categories and templates`, requestId );
+	const api = new mw.Api();
+	const getMainText = ( item ) => mw.Title.newFromText( item.title ).getMainText();
+	const fetchPart = ( continueParams ) => api.get( Object.assign( {
+		action: 'query',
+		formatversion: 2,
+		prop: 'categories|templates',
+		cllimit: 'max',
+		tlnamespace: mw.config.get( 'wgNamespaceIds' ).template,
+		tllimit: 'max',
+		titles: talkTitle.getPrefixedText()
+	}, continueParams ) ).then( ( response ) => {
+		const page = response && response.query && response.query.pages && response.query.pages[ 0 ];
+		if ( page ) {
+			data.categories.push( ...( page.categories || [] ).map( getMainText ) );
+			data.templates.push( ...( page.templates || [] ).map( getMainText ) );
+		}
+		// The talk page can have more templates than one response holds
+		if ( response && response.continue ) {
+			return fetchPart( response.continue );
+		}
+		return data;
+	}, () => {
+		throw new Error( 'Failed to fetch talk page categories and templates' );
+	} );
+	return fetchPart( {} );
 }
 
 /**
@@ -411,7 +479,7 @@ function runHeadlessForPage( pageNameRaw, requestId, parsoidHtml ) {
 		loadModules(),
 		loadConfigPageRevId(),
 		loadConfigId()
-	] ).then( ( [ { html, revId }, , , configPageRevId, { configId, configComputeDt } ] ) => {
+	] ).then( ( [ { html, revId, talkPageData }, , , configPageRevId, { configId, configComputeDt } ] ) => {
 		const targetClass = ve.init.mw.ArticleTarget;
 
 		// Bypass account checks so we get all possible suggestions. Account checks can be
@@ -464,6 +532,9 @@ function runHeadlessForPage( pageNameRaw, requestId, parsoidHtml ) {
 
 		// The target binds handlers to document and window. Destroy it after the run to remove them.
 		const dummyTarget = new ve.init.mw.ArticleTarget();
+		// parseMetadata does not run on this target, so set the data that it sets
+		dummyTarget.talkPageCategories = talkPageData.categories;
+		dummyTarget.talkPageTemplates = talkPageData.templates;
 
 		// No tags, so nothing is dismissed. ExternalLinkEditCheck uses the target to test interwiki URLs.
 		const state = {
