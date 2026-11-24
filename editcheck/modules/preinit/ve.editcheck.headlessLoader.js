@@ -116,6 +116,9 @@ function loadModules() {
 		publishHeadlessProgress( 'Loading VisualEditor modules' );
 		modulesPromise = mw.libs.ve.targetLoader.loadModules( 'headless' )
 			.then( () => {
+				// suggestedLink sends a request to the link recommendation service
+				// for each page. That service cannot accept this volume (T445910).
+				mw.editcheck.editCheckFactory.unregister( 'suggestedLink' );
 				publishHeadlessProgress( 'VisualEditor modules loaded' );
 			} ).catch( ( error ) => {
 				publishHeadlessProgress( `Initial module load failed: ${ String( error ) }` );
