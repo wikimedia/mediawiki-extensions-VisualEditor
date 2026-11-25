@@ -233,6 +233,14 @@
 			]
 		}
 	},
+	"APIPropModules": {
+		"editsuggestions": {
+			"class": "MediaWiki\\Extension\\VisualEditor\\EditCheck\\ApiQueryEditSuggestions",
+			"services": [
+				"VisualEditor.EditSuggestionsCountsLookup"
+			]
+		}
+	},
 	"MessagesDirs": {
 		"VisualEditor": [
 			"lib/ve/i18n",

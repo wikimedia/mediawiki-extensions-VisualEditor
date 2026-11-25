@@ -172,6 +172,28 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 		$this->assertSame( [ self::REV_ID, self::CONFIG_REV_ID ], $fetchedRevIds );
 	}
 
+	public static function provideGetCountsByType(): iterable {
+		yield 'artifact' => [ self::ARTIFACT ];
+		yield 'legacy artifact' => [ self::LEGACY_ARTIFACT ];
+	}
+
+	/**
+	 * @dataProvider provideGetCountsByType
+	 */
+	public function testGetCountsByType( array $artifact ): void {
+		$client = $this->newClient( true, [ self::REV_ID => self::ok( $artifact ) ], $fetchedRevIds );
+		$lookup = $this->newLookup( $client );
+		$this->assertSame( self::COUNTS, $lookup->getCountsByType( $this->newTitle() ) );
+		// Configs aren't needed
+		$this->assertSame( [ self::REV_ID ], $fetchedRevIds );
+	}
+
+	public function testGetCountsByTypeUnavailable(): void {
+		$this->assertNull( $this->newLookup( null )->getCountsByType( $this->newTitle() ) );
+		$this->assertNull( $this->newLookup( $this->newClient( false, [] ) )->getCountsByType( $this->newTitle() ) );
+		$this->assertNull( $this->newLookup( $this->newClient( true, [] ) )->getCountsByType( $this->newTitle() ) );
+	}
+
 	public function testGetCountNotCached(): void {
 		$lookup = $this->newLookup( $this->newClient( true, [], $fetchedRevIds ) );
 		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );

@@ -50,17 +50,7 @@ class EditSuggestionsCountsLookup {
 	 * @return int|null Null if the page is not covered, or the counts or configs are unavailable
 	 */
 	public function getCount( Title $title, User $user ): ?int {
-		$client = $this->linkedArtifactsClient;
-		if (
-			!$client ||
-			!$title->exists() ||
-			!$client->coversPage( self::ARTIFACT_NAME, false, $title->getId(), $title->getNamespace() )
-		) {
-			return null;
-		}
-
-		$artifact = $this->fetchArtifact( $title->getId(), $title->getLatestRevID() );
-		$counts = $artifact !== null ? self::getCountsFromArtifact( $artifact ) : null;
+		$counts = $this->getCountsByType( $title );
 		if ( $counts === null ) {
 			return null;
 		}
@@ -81,6 +71,28 @@ class EditSuggestionsCountsLookup {
 			$count += (int)$checkCount;
 		}
 		return $count;
+	}
+
+	/**
+	 * Get the suggestion counts of the page's latest revision, not filtered for any user.
+	 *
+	 * @param Title $title
+	 * @return array<string,int>|null Counts by check name. Null if the page is not covered,
+	 *  or the counts are unavailable.
+	 */
+	public function getCountsByType( Title $title ): ?array {
+		$client = $this->linkedArtifactsClient;
+		if (
+			!$client ||
+			!$title->exists() ||
+			!$client->coversPage( self::ARTIFACT_NAME, false, $title->getId(), $title->getNamespace() )
+		) {
+			return null;
+		}
+
+		$artifact = $this->fetchArtifact( $title->getId(), $title->getLatestRevID() );
+		$counts = $artifact !== null ? self::getCountsFromArtifact( $artifact ) : null;
+		return $counts !== null ? array_map( 'intval', $counts ) : null;
 	}
 
 	/**

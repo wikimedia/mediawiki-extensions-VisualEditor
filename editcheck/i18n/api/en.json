@@ -9,5 +9,10 @@
 	"apihelp-editcheckreferenceurl-extended-description": "Extensions can refuse or discourage a URL, with a reason. The reasons are under <var>editcheckreferenceurl-reasons</var>, keyed by URL. Each reason has the message, the name of the handler that gave it, and can have the label of a link.",
 	"apihelp-editcheckreferenceurl-param-url": "URL to check.",
 	"apihelp-editcheckreferenceurl-param-page": "Page being edited, so that extensions can apply rules specific to it.",
-	"apihelp-editcheckreferenceurl-param-source": "Feature that is checking the URL, e.g. \"citation\" or \"link\". Extensions can use it to decide whether their rules apply."
+	"apihelp-editcheckreferenceurl-param-source": "Feature that is checking the URL, e.g. \"citation\" or \"link\". Extensions can use it to decide whether their rules apply.",
+	"apihelp-query+editsuggestions-summary": "Get the number of edit suggestions by type for the latest revision of pages.",
+	"apihelp-query+editsuggestions-extended-description": "The counts are not filtered for the current user. Pages that have no stored counts for their latest revision are not given a result.",
+	"apihelp-query+editsuggestions-param-limit": "How many pages to examine.",
+	"apihelp-query+editsuggestions-example-titles": "Get the edit suggestion counts for [[Albert Einstein]].",
+	"apihelp-query+editsuggestions-example-generator": "Get the edit suggestion counts for the pages in [[:Category:Example]]."
 }

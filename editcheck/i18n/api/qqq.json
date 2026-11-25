@@ -9,5 +9,10 @@
 	"apihelp-editcheckreferenceurl-extended-description": "{{doc-apihelp-extended-description|editcheckreferenceurl}}",
 	"apihelp-editcheckreferenceurl-param-url": "{{doc-apihelp-param|editcheckreferenceurl|url}}",
 	"apihelp-editcheckreferenceurl-param-page": "{{doc-apihelp-param|editcheckreferenceurl|page}}",
-	"apihelp-editcheckreferenceurl-param-source": "{{doc-apihelp-param|editcheckreferenceurl|source}}"
+	"apihelp-editcheckreferenceurl-param-source": "{{doc-apihelp-param|editcheckreferenceurl|source}}",
+	"apihelp-query+editsuggestions-summary": "{{doc-apihelp-summary|query+editsuggestions}}",
+	"apihelp-query+editsuggestions-extended-description": "{{doc-apihelp-extended-description|query+editsuggestions}}",
+	"apihelp-query+editsuggestions-param-limit": "{{doc-apihelp-param|query+editsuggestions|limit}}",
+	"apihelp-query+editsuggestions-example-titles": "{{doc-apihelp-example|query+editsuggestions}}",
+	"apihelp-query+editsuggestions-example-generator": "{{doc-apihelp-example|query+editsuggestions}}"
 }
