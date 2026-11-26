@@ -33,8 +33,8 @@ mw.editcheck.SourceVerificationEditCheck.static.defaultConfig = ve.extendObject(
 mw.editcheck.SourceVerificationEditCheck.static.name = 'llmSourceVerification';
 mw.editcheck.SourceVerificationEditCheck.static.title = OO.ui.deferMsg( 'editcheck-sourceveri-title' );
 mw.editcheck.SourceVerificationEditCheck.static.description = OO.ui.deferMsg( 'editcheck-sourceveri-description' );
-mw.editcheck.SourceVerificationEditCheck.static.footer = ve.deferJQueryMsg( 'editcheck-sourceveri-footer' );
-mw.editcheck.SourceVerificationEditCheck.static.footerIcon = 'robot';
+mw.editcheck.SourceVerificationEditCheck.static.attribution = 'ai';
+mw.editcheck.SourceVerificationEditCheck.static.attributionLink = OO.ui.deferMsg( 'editcheck-sourceveri-footerlink' );
 mw.editcheck.SourceVerificationEditCheck.static.canBeStale = true;
 
 mw.editcheck.SourceVerificationEditCheck.static.choices = [
@@ -52,7 +52,6 @@ mw.editcheck.SourceVerificationEditCheck.static.choices = [
 	},
 	{
 		action: 'dismiss',
-		label: OO.ui.deferMsg( 'editcheck-action-dismiss' ),
 		modes: [ '', 'revising' ]
 	}
 ];
@@ -216,26 +215,27 @@ mw.editcheck.SourceVerificationEditCheck.prototype.onBranchNodeChange = function
 };
 
 /**
- * Build the message shown in the action card
+ * Build the additional body content shown in the action card, after the description
  *
  * @param {Object} suggestion
  * @param {Array<{$footnoteLabel: jQuery, url: string}>} footnotes
- * @return {jQuery|string}
+ * @return {jQuery}
  */
-mw.editcheck.SourceVerificationEditCheck.prototype.buildDialogMessage = function ( suggestion, footnotes ) {
-	const $message = $( '<div>' )
-		.addClass( 've-ui-editCheckActionWidget-sourceVerification-message' )
-		.append( $( '<div>' ).text( OO.ui.resolveMsg( this.constructor.static.description ) ) );
+mw.editcheck.SourceVerificationEditCheck.prototype.buildBodyContent = function ( suggestion, footnotes ) {
+	let $content = $( [] );
 
 	if ( suggestion.quote ) {
-		$message.append(
-			$( '<div>' )
-				.addClass( 've-ui-editCheckActionWidget-sourceVerification-quoteLabel' )
-				.text( ve.msg( 'editcheck-sourceveri-quote-label' ) ),
-			$( '<blockquote>' )
-				.addClass( 've-ui-editCheckActionWidget-sourceVerification-quote' )
-				.text( suggestion.quote )
-		);
+		$content = $content
+			.add(
+				$( '<div>' )
+					.addClass( 've-ui-editCheckActionWidget-sourceVerification-quoteLabel' )
+					.text( ve.msg( 'editcheck-sourceveri-quote-label' ) )
+			)
+			.add(
+				$( '<blockquote>' )
+					.addClass( 've-ui-editCheckActionWidget-sourceVerification-quote' )
+					.text( suggestion.quote )
+			);
 	}
 
 	if ( footnotes && footnotes.length ) {
@@ -257,11 +257,11 @@ mw.editcheck.SourceVerificationEditCheck.prototype.buildDialogMessage = function
 			}
 		} );
 
-		$message.append( $sourceLinks );
+		$content = $content.add( $sourceLinks );
 	}
 
 	if ( suggestion.comments ) {
-		$message.append(
+		$content = $content.add(
 			$( '<div>' )
 				.addClass( 've-ui-editCheckActionWidget-sourceVerification-comments' )
 				.append(
@@ -276,7 +276,7 @@ mw.editcheck.SourceVerificationEditCheck.prototype.buildDialogMessage = function
 		);
 	}
 
-	return $message;
+	return $content;
 };
 
 /**
@@ -465,8 +465,8 @@ OO.inheritClass( mw.editcheck.SourceVerificationEditCheckAction, mw.editcheck.Ed
 /**
  * @inheritdoc
  */
-mw.editcheck.SourceVerificationEditCheckAction.prototype.getDescription = function () {
-	return this.check.buildDialogMessage( this.suggestionData, this.footnotes );
+mw.editcheck.SourceVerificationEditCheckAction.prototype.getBodyContent = function () {
+	return this.check.buildBodyContent( this.suggestionData, this.footnotes );
 };
 
 /**

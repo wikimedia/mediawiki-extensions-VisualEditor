@@ -41,8 +41,7 @@ mw.editcheck.RequiredTemplateParamEditCheck.static.choices = [
 		label: 'Edit'
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

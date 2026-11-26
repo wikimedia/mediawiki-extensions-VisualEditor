@@ -27,14 +27,12 @@
 		}
 	}
 
-	&-experimentalSubheading {
+	&-subtitle {
+		display: block;
 		margin-top: @spacing-25;
-
-		&-text {
-			color: @color-subtle;
-			font-style: italic;
-			font-size: @font-size-x-small;
-		}
+		color: @color-subtle;
+		font-style: italic;
+		font-size: @font-size-x-small;
 	}
 
 	> .oo-ui-iconElement-icon {
@@ -42,11 +40,11 @@
 		top: -@spacing-50;
 	}
 
-	> .oo-ui-labelElement-label:not( .ve-ui-editCheckActionWidget-experimentalSubheading ) {
+	> .oo-ui-labelElement-label:not( .ve-ui-editCheckActionWidget-subtitle ) {
 		font-weight: @font-weight-semi-bold;
 	}
 
-	&-messageType-publishPath > .oo-ui-labelElement-label:not( .ve-ui-editCheckActionWidget-experimentalSubheading ) {
+	&-messageType-publishPath > .oo-ui-labelElement-label:not( .ve-ui-editCheckActionWidget-subtitle ) {
 		font-weight: normal;
 	}
 
@@ -72,6 +70,18 @@
 			background-color: transparent;
 			margin: 0.5em -1em 0 -1em;
 			padding: 0.5em 1em;
+		}
+	}
+
+	&-bodyContent {
+		margin-top: @spacing-50;
+
+		> * {
+			display: block;
+		}
+
+		> * + * {
+			margin-top: @spacing-50;
 		}
 	}
 
@@ -169,7 +179,7 @@
 			display: none;
 		}
 
-		> .ve-ui-editCheckActionWidget-experimentalSubheading {
+		> .ve-ui-editCheckActionWidget-subtitle {
 			display: none;
 		}
 	}
@@ -243,17 +253,15 @@
 		display: none;
 	}
 
-	&-suggestion {
-		&-feedbackMenu {
-			position: absolute;
-			right: 0;
-			bottom: @spacing-25;
-		}
+	&-overflowMenu {
+		position: absolute;
+		right: 0;
+		bottom: @spacing-25;
+	}
 
-		.ve-ui-editCheckActionWidget-actions {
-			position: relative;
-			padding-right: 2.2em;
-		}
+	&-actions-hasOverflowMenu {
+		position: relative;
+		padding-right: 2.2em;
 	}
 }
 

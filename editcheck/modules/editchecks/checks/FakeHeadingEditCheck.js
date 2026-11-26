@@ -39,8 +39,7 @@ mw.editcheck.FakeHeadingEditCheck.static.choices = [
 		label: 'Adjust heading'
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

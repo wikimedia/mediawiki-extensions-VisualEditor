@@ -36,8 +36,7 @@ mw.editcheck.SuggestedImageEditCheck.static.choices = [
 		label: 'Add image'
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 
@@ -193,20 +192,16 @@ OO.inheritClass( mw.editcheck.SuggestedImageEditCheckAction, mw.editcheck.EditCh
 /**
  * @inheritdoc
  */
-mw.editcheck.SuggestedImageEditCheckAction.prototype.render = function () {
-	const widget = mw.editcheck.SuggestedImageEditCheckAction.super.prototype.render.apply( this, arguments );
-
+mw.editcheck.SuggestedImageEditCheckAction.prototype.getBodyContent = function () {
 	const imageMetadata = ve.getProp( this, 'imageData', 'metadata' );
-	if ( imageMetadata ) {
-		const $link = $( '<a>' ).append(
-			$( '<img>' )
-				.attr( 'src', imageMetadata.thumbUrl )
-				.attr( 'title', imageMetadata.description )
-				.css( 'margin-top', '8px' )
-		);
-		ve.setAttributeSafe( $link[ 0 ], 'href', imageMetadata.descriptionUrl );
-		ve.targetLinksToNewWindow( $link[ 0 ] );
-		widget.message.$element.after( $link );
+	if ( !imageMetadata ) {
+		return undefined;
 	}
-	return widget;
+	const $link = $( '<a>' ).append(
+		$( '<img>' )
+			.attr( 'src', imageMetadata.thumbUrl )
+			.attr( 'title', imageMetadata.description )
+	);
+	ve.setAttributeSafe( $link[ 0 ], 'href', imageMetadata.descriptionUrl );
+	return $link;
 };

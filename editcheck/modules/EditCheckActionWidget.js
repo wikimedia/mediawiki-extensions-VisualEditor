@@ -9,16 +9,21 @@
  * @param {string} config.name Unique name of the action
  * @param {string} [config.checkName] Registered name of the check that made the action
  * @param {string} [config.configAnchor] Anchor of the action's row on Special:EditChecks
- * @param {boolean} [config.isSystemCheck] The check that made the action is a system check
- * @param {string|jQuery|Function|OO.ui.HtmlSnippet} config.label Title
- * @param {string|jQuery|Function|OO.ui.HtmlSnippet} config.message Body message
- * @param {string|jQuery|Function|OO.ui.HtmlSnippet} [config.footer] Footer message
+ * @param {string|jQuery|Function|OO.ui.HtmlSnippet} config.label Title, in the format [verb] [noun]
+ * @param {string|jQuery|Function|OO.ui.HtmlSnippet} [config.subtitle] Subtitle, shown when expanded.
+ *  Defaults to a notice for experimental checks.
+ * @param {string|jQuery|Function|OO.ui.HtmlSnippet} config.message Description, at most 5 lines
+ * @param {jQuery} [config.bodyContent] Additional body content, shown after the description
+ * @param {string|jQuery|Function|OO.ui.HtmlSnippet} [config.prompt] Question before the actions, at most 2 lines
+ * @param {string} [config.attribution] Who or what flagged the issue: 'ai' or 'human'
+ * @param {string} [config.attributionLink] Link to model documentation, for 'ai' attribution
  * @param {string} [config.icon] Icon name
  * @param {boolean} [config.singleAction] This is the only action shown
  * @param {Object[]} [config.choices] User choices
  * @param {string} [config.mode] Mode for the action set widget
  * @param {boolean} [config.suggestion] This is a suggestion
  * @param {boolean} [config.experimental] This is an experimental check (not enabled by default)
+ * @param {boolean} [config.overflowMenu=false] Show the overflow (···) menu
  * @param {boolean} [config.collapsible=true] Whether the widget can be expanded out of its collapsed state
  */
 mw.editcheck.EditCheckActionWidget = function MWEditCheckActionWidget( config ) {
@@ -31,7 +36,7 @@ mw.editcheck.EditCheckActionWidget = function MWEditCheckActionWidget( config ) 
 	// this.name can hold a community rule ID. Metrics need the bounded name.
 	this.checkName = config.checkName || config.name;
 	this.configAnchor = config.configAnchor || this.checkName;
-	this.isSystemCheck = !!config.isSystemCheck;
+	this.overflowMenu = !!config.overflowMenu;
 
 	this.actions = new OO.ui.ActionSet();
 	this.actions.connect( this, {
@@ -41,19 +46,23 @@ mw.editcheck.EditCheckActionWidget = function MWEditCheckActionWidget( config ) 
 
 	mw.editcheck.EditCheckActionWidget.super.call( this, config );
 
+	let subtitle = OO.ui.resolveMsg( config.subtitle );
 	if ( config.experimental ) {
 		// only update to experimental lightbulb icon when it's a suggestion; we don't have an experimental check icon atm
 		if ( config.suggestion ) {
 			this.setIcon( 'lightbulbDashed' );
 		}
-		const label = config.suggestion ?
+		subtitle = subtitle || ( config.suggestion ?
 			ve.msg( 'editcheck-experimental-subheading-suggestion' ) :
-			ve.msg( 'editcheck-experimental-subheading-check' );
-		this.experimentalSubheading = new OO.ui.LabelWidget( {
-			label: $( '<span>' ).addClass( 've-ui-editCheckActionWidget-experimentalSubheading-text' ).text( label ),
-			classes: [ 've-ui-editCheckActionWidget-experimentalSubheading' ]
+			ve.msg( 'editcheck-experimental-subheading-check' ) );
+	}
+	this.subtitle = null;
+	if ( subtitle ) {
+		this.subtitle = new OO.ui.LabelWidget( {
+			label: subtitle,
+			classes: [ 've-ui-editCheckActionWidget-subtitle' ]
 		} );
-		this.$element.append( this.experimentalSubheading.$element );
+		this.$element.append( this.subtitle.$element );
 	}
 
 	this.suggestionFeedbackMenuSelect = null;
@@ -88,42 +97,33 @@ mw.editcheck.EditCheckActionWidget = function MWEditCheckActionWidget( config ) 
 		mouseleave: this.onMouseLeave.bind( this )
 	} );
 
+	this.$bodyContent = $( '<div>' ).addClass( 've-ui-editCheckActionWidget-bodyContent' );
+	this.setBodyContent( config.bodyContent );
+
 	this.$body = $( '<div>' )
-		.append( this.message.$element, this.$actions )
+		.append( this.message.$element, this.$bodyContent, this.$actions )
 		.addClass( 've-ui-editCheckActionWidget-body' );
 
-	if ( config.footer ) {
-		if ( config.footerIcon ) {
-			this.footer = new OO.ui.MessageWidget( {
-				icon: config.footerIcon,
-				label: config.footer,
-				inline: true,
-				classes: [ 've-ui-editCheckActionWidget-footer' ]
-			} );
-		} else {
-			this.footer = new OO.ui.LabelWidget( {
-				label: config.footer,
-				classes: [ 've-ui-editCheckActionWidget-footer' ]
-			} );
-		}
-		this.$body.append( this.footer.$element );
+	this.attribution = this.buildAttribution( config.attribution, config.attributionLink );
+	if ( this.attribution ) {
+		this.$body.append( this.attribution.$element );
 		// TODO: Give this action a more generic event name
-		mw.editcheck.trackActionLinks( this.footer.$element, this.name, 'click-model-card' );
-		ve.targetLinksToNewWindow( this.footer.$element[ 0 ] );
+		mw.editcheck.trackActionLinks( this.attribution.$element, this.name, 'click-model-card' );
+		ve.targetLinksToNewWindow( this.attribution.$element[ 0 ] );
 	}
 
 	if ( this.suggestion ) {
 		this.$element.addClass( 've-ui-editCheckActionWidget-suggestion' );
 	}
 
-	// The feedback/report menu doesn't apply to a system-generated follow-up card
-	if ( this.suggestion && !this.isSystemCheck ) {
+	if ( this.overflowMenu ) {
+		this.$actions.addClass( 've-ui-editCheckActionWidget-actions-hasOverflowMenu' );
 		this.suggestionFeedbackMenuSelect = new OO.ui.ButtonMenuSelectWidget( {
-			label: ve.msg( 'visualeditor-feedback-tool' ),
+			label: ve.msg( 'editcheck-overflowmenu-label' ),
 			icon: 'ellipsis',
 			framed: false,
 			invisibleLabel: true,
-			classes: [ 've-ui-editCheckActionWidget-suggestion-feedbackMenu' ],
+			classes: [ 've-ui-editCheckActionWidget-overflowMenu' ],
 			$overlay: true,
 			menu: {
 				verticalPosition: OO.ui.isMobile() ? 'above' : 'below',
@@ -174,6 +174,19 @@ OO.inheritClass( mw.editcheck.EditCheckActionWidget, OO.ui.MessageWidget );
 
 mw.editcheck.EditCheckActionWidget.static.iconMap = ve.copy( mw.editcheck.EditCheckActionWidget.static.iconMap );
 mw.editcheck.EditCheckActionWidget.static.iconMap.progressive = 'lightbulb';
+
+/**
+ * Icons for each attribution type
+ *
+ * TODO: Use 'userActive' for human attribution once OOUI has it (cdxIconUserActive)
+ *
+ * @static
+ * @type {Object.<string,string>}
+ */
+mw.editcheck.EditCheckActionWidget.static.attributionIcons = {
+	ai: 'robot',
+	human: 'userAvatar'
+};
 
 /* Events */
 
@@ -228,6 +241,50 @@ mw.editcheck.EditCheckActionWidget.prototype.setMessage = function ( message ) {
 	this.message.setLabel( message );
 	mw.editcheck.trackActionLinks( this.message.$element, this.name, 'click-learn-more' );
 	ve.targetLinksToNewWindow( this.message.$element[ 0 ] );
+};
+
+/**
+ * Set the additional body content shown after the description
+ *
+ * @param {jQuery} [$content] Content, or nothing to clear it
+ */
+mw.editcheck.EditCheckActionWidget.prototype.setBodyContent = function ( $content ) {
+	// $content is DOM built by the check, not an HTML string
+	// eslint-disable-next-line no-jquery/no-append-html
+	this.$bodyContent
+		.empty()
+		.append( $content || [] )
+		.toggleClass( 'oo-ui-element-hidden', !$content || !$content.length );
+	ve.targetLinksToNewWindow( this.$bodyContent[ 0 ] );
+};
+
+/**
+ * Build the attribution footer, which says who or what flagged the issue
+ *
+ * @param {string} [type] 'ai' or 'human'
+ * @param {string} [link] Link to model documentation, for 'ai'
+ * @return {OO.ui.MessageWidget|null}
+ */
+mw.editcheck.EditCheckActionWidget.prototype.buildAttribution = function ( type, link ) {
+	let label;
+	switch ( type ) {
+		case 'ai':
+			label = link ?
+				$( ve.htmlMsg( 'editcheck-attribution-ai-link', link ) ) :
+				ve.msg( 'editcheck-attribution-ai' );
+			break;
+		case 'human':
+			label = ve.msg( 'editcheck-attribution-human' );
+			break;
+		default:
+			return null;
+	}
+	return new OO.ui.MessageWidget( {
+		icon: this.constructor.static.attributionIcons[ type ],
+		label,
+		inline: true,
+		classes: [ 've-ui-editCheckActionWidget-footer', 've-ui-editCheckActionWidget-attribution' ]
+	} );
 };
 
 /**

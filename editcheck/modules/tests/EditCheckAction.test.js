@@ -463,3 +463,98 @@ QUnit.test( 'Revising does not apply to new actions in the tagged range', ( asse
 	preSaveAction.updateStale();
 	assert.false( preSaveAction.isStale(), 'New pre-save action for the same range is not stale' );
 } );
+
+QUnit.test( 'getChoices: contextual dismiss label', ( assert ) => {
+	const doc = new ve.dm.Document( [ { type: 'paragraph' }, ...'abcdef', { type: '/paragraph' } ] ),
+		surface = new ve.dm.Surface( doc ),
+		fragments = [ surface.getFragment( new ve.dm.LinearSelection( new ve.Range( 1, 4 ) ) ) ],
+		check = new mw.editcheck.BaseEditCheck( ve.test.utils.EditCheck.dummyState, {}, false );
+	const choices = [
+		{ action: 'accept', label: 'Accept' },
+		{ action: 'dismiss', modes: [ '', 'revising' ] },
+		{ action: 'dismiss', label: 'Keep it' },
+		{ action: 'reject' }
+	];
+	const getLabels = ( suggestion ) => new mw.editcheck.EditCheckAction( { check, fragments, choices, suggestion } )
+		.getChoices().map( ( choice ) => OO.ui.resolveMsg( choice.label ) );
+	// The labels are OO.ui.deferMsg, so resolve the expected ones the same way
+	const decline = OO.ui.msg( 'editcheck-dialog-action-decline' ),
+		dismiss = OO.ui.msg( 'editcheck-action-dismiss' );
+
+	assert.deepEqual( getLabels( false ), [ 'Accept', decline, 'Keep it', decline ], 'Checks use "Decline"' );
+	assert.deepEqual( getLabels( true ), [ 'Accept', dismiss, 'Keep it', dismiss ], 'Suggestions use "Dismiss"' );
+	assert.deepEqual(
+		new mw.editcheck.EditCheckAction( { check, fragments, choices } ).getChoices()[ 1 ].modes,
+		[ '', 'revising' ],
+		'Other choice properties are kept'
+	);
+	assert.strictEqual( choices[ 1 ].label, undefined, 'Original choices are not modified' );
+} );
+
+QUnit.test( 'EditCheckActionWidget: card elements', ( assert ) => {
+	const widgets = [];
+	const render = ( config ) => {
+		const widget = new mw.editcheck.EditCheckActionWidget( ve.extendObject( {
+			type: 'warning',
+			name: 'test',
+			label: 'Add a thing',
+			message: 'Description'
+		}, config ) );
+		widgets.push( widget );
+		return widget.$element;
+	};
+	const attributionText = ( $el ) => $el.find( '.ve-ui-editCheckActionWidget-attribution' ).text();
+
+	let $el = render();
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-subtitle' ).length, 0, 'No subtitle by default' );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-attribution' ).length, 0, 'No attribution by default' );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-bodyContent.oo-ui-element-hidden' ).length, 1, 'Empty body content is hidden' );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-overflowMenu' ).length, 0, 'No overflow menu for checks' );
+
+	$el = render( { subtitle: 'Some context' } );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-subtitle' ).text(), 'Some context', 'Subtitle' );
+
+	$el = render( { experimental: true } );
+	assert.strictEqual(
+		$el.find( '.ve-ui-editCheckActionWidget-subtitle' ).text(),
+		ve.msg( 'editcheck-experimental-subheading-check' ),
+		'Experimental checks have a default subtitle'
+	);
+
+	$el = render( { bodyContent: $( '<p>' ).text( 'Extra' ) } );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-bodyContent' ).text(), 'Extra', 'Body content' );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-bodyContent.oo-ui-element-hidden' ).length, 0, 'Body content is shown' );
+
+	$el = render( { attribution: 'ai' } );
+	assert.strictEqual( attributionText( $el ), ve.msg( 'editcheck-attribution-ai' ), 'AI attribution' );
+	assert.true( $el.find( '.ve-ui-editCheckActionWidget-attribution .oo-ui-icon-robot' ).length > 0, 'AI attribution icon' );
+
+	// Parse the message as MediaWiki does. The test platform doesn't, and tests run with
+	// uselang=qqx, which doesn't render the link.
+	const linkMsg = mw.messages.get( 'editcheck-attribution-ai-link' ),
+		getHtmlMessage = ve.init.platform.getHtmlMessage;
+	mw.messages.set( 'editcheck-attribution-ai-link', 'Identified by a [$1 machine learning model]' );
+	ve.init.platform.getHtmlMessage = ve.init.mw.Platform.prototype.getHtmlMessage;
+	try {
+		$el = render( { attribution: 'ai', attributionLink: 'https://example.org/model' } );
+	} finally {
+		mw.messages.set( 'editcheck-attribution-ai-link', linkMsg );
+		ve.init.platform.getHtmlMessage = getHtmlMessage;
+	}
+	assert.strictEqual(
+		$el.find( '.ve-ui-editCheckActionWidget-attribution a' ).attr( 'href' ),
+		'https://example.org/model',
+		'AI attribution with a link'
+	);
+
+	$el = render( { attribution: 'human' } );
+	assert.strictEqual( attributionText( $el ), ve.msg( 'editcheck-attribution-human' ), 'Human attribution' );
+
+	$el = render( { suggestion: true } );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-overflowMenu' ).length, 0, 'No overflow menu unless requested' );
+
+	$el = render( { overflowMenu: true } );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-overflowMenu' ).length, 1, 'Overflow menu' );
+
+	widgets.forEach( ( widget ) => widget.destroy() );
+} );

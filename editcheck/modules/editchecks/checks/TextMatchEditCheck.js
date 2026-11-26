@@ -69,7 +69,6 @@ mw.editcheck.TextMatchEditCheck.static.choices = [
 	},
 	{
 		action: 'dismiss',
-		label: OO.ui.deferMsg( 'editcheck-action-dismiss' ),
 		modes: [ '', 'info', 'replace', 'delete' ]
 	}
 ];

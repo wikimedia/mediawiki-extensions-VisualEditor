@@ -35,9 +35,9 @@ mw.editcheck.ToneCheck.static.title = OO.ui.deferMsg( 'editcheck-tone-title' );
 
 mw.editcheck.ToneCheck.static.description = ve.deferJQueryMsg( 'editcheck-tone-description' );
 
-mw.editcheck.ToneCheck.static.footer = ve.deferJQueryMsg( 'editcheck-tone-footer' );
+mw.editcheck.ToneCheck.static.attribution = 'ai';
 
-mw.editcheck.ToneCheck.static.footerIcon = 'robot';
+mw.editcheck.ToneCheck.static.attributionLink = OO.ui.deferMsg( 'editcheck-tone-footerlink' );
 
 mw.editcheck.ToneCheck.static.successResult = OO.ui.deferMsg( 'editcheck-tone-thank' );
 
@@ -56,7 +56,6 @@ mw.editcheck.ToneCheck.static.choices = [
 	},
 	{
 		action: 'dismiss',
-		label: ve.msg( 'editcheck-dialog-action-decline' ),
 		modes: [ '', 'revising' ]
 	}
 ];

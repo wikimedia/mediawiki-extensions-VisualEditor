@@ -33,8 +33,8 @@ mw.editcheck.AddReferenceEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-action-add-citation' )
 	},
 	{
-		action: 'reject',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		// No label: gets "Decline" or "Dismiss", see EditCheckAction#getChoices
+		action: 'reject'
 	}
 ];
 

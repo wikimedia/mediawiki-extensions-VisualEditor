@@ -37,8 +37,7 @@ mw.editcheck.SuggestedLinkEditCheck.static.defaultConfig = ve.extendObject( {}, 
 mw.editcheck.SuggestedLinkEditCheck.static.name = 'suggestedLink';
 mw.editcheck.SuggestedLinkEditCheck.static.title = OO.ui.deferMsg( 'editcheck-suggestedlink-title' );
 mw.editcheck.SuggestedLinkEditCheck.static.description = ve.deferJQueryMsg( 'editcheck-suggestedlink-description' );
-mw.editcheck.SuggestedLinkEditCheck.static.footer = ve.deferJQueryMsg( 'editcheck-suggestedlink-footer' );
-mw.editcheck.SuggestedLinkEditCheck.static.footerIcon = 'robot';
+mw.editcheck.SuggestedLinkEditCheck.static.attribution = 'ai';
 
 mw.editcheck.SuggestedLinkEditCheck.static.choices = [
 	{
@@ -46,8 +45,7 @@ mw.editcheck.SuggestedLinkEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-suggestedlink-action-add-link' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'editcheck-action-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

@@ -59,7 +59,6 @@ mw.editcheck.LeadLengthEditCheck.static.choices = [
 	},
 	{
 		action: 'dismiss',
-		label: ve.msg( 'editcheck-dialog-action-decline' ),
 		modes: [ '', 'revising' ]
 	}
 ];

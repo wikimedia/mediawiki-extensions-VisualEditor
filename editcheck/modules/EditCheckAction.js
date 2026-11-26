@@ -12,8 +12,9 @@
  * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.title] Title
  * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.message] Body message
  * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.prompt] Prompt to show before choices
- * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.footer] Footer to show after choices
- * @param {string} [config.footerIcon] Icon to show next to footer
+ * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.subtitle] Subtitle, see BaseEditCheck.static.subtitle
+ * @param {string} [config.attribution] Attribution type, see BaseEditCheck.static.attribution
+ * @param {string} [config.attributionLink] Attribution link URL
  * @param {string} [config.id] Optional unique identifier
  * @param {string} [config.name] Name to report this action as, if it should be
  *  distinguished from other actions of the same check
@@ -39,8 +40,9 @@ mw.editcheck.EditCheckAction = function MWEditCheckAction( config ) {
 	this.focusAnnotation = config.focusAnnotation;
 	this.message = config.message;
 	this.prompt = config.prompt;
-	this.footer = config.footer;
-	this.footerIcon = config.footerIcon;
+	this.subtitle = config.subtitle;
+	this.attribution = config.attribution;
+	this.attributionLink = config.attributionLink;
 	this.id = config.id;
 	this.name = config.name;
 	this.title = config.title;
@@ -152,21 +154,39 @@ mw.editcheck.EditCheckAction.prototype.getTitle = function () {
 };
 
 /**
- * Get the action's footer, if any
+ * Get the action's subtitle, if any
  *
  * @return {jQuery|string|Function|OO.ui.HtmlSnippet|undefined}
  */
-mw.editcheck.EditCheckAction.prototype.getFooter = function () {
-	return this.footer || this.check.getFooter( this );
+mw.editcheck.EditCheckAction.prototype.getSubtitle = function () {
+	return this.subtitle || this.check.getSubtitle( this );
 };
 
 /**
- * Get the action's footerIcon, if any
+ * Get the action's attribution type, if any
  *
- * @return {string|undefined}
+ * @return {string|undefined} 'ai' or 'human'
  */
-mw.editcheck.EditCheckAction.prototype.getFooterIcon = function () {
-	return this.footerIcon || this.check.getFooterIcon( this );
+mw.editcheck.EditCheckAction.prototype.getAttribution = function () {
+	return this.attribution || this.check.getAttribution( this );
+};
+
+/**
+ * Get the action's attribution link, if any
+ *
+ * @return {string|undefined} URL
+ */
+mw.editcheck.EditCheckAction.prototype.getAttributionLink = function () {
+	return this.attributionLink || this.check.getAttributionLink( this );
+};
+
+/**
+ * Get additional content to show in the card body, if any
+ *
+ * @return {jQuery|undefined}
+ */
+mw.editcheck.EditCheckAction.prototype.getBodyContent = function () {
+	return this.check.getBodyContent( this );
 };
 
 /**
@@ -181,10 +201,31 @@ mw.editcheck.EditCheckAction.prototype.getPrompt = function () {
 /**
  * Get the available choices
  *
+ * A choice without a label gets the contextual decline label: "Decline" for checks
+ * and "Dismiss" for suggestions.
+ *
  * @return {Object[]}
  */
 mw.editcheck.EditCheckAction.prototype.getChoices = function () {
-	return this.choices;
+	return this.choices.map( ( choice ) => {
+		if ( choice.label ) {
+			return choice;
+		}
+		return ve.extendObject( {}, choice, {
+			label: this.getDismissLabel()
+		} );
+	} );
+};
+
+/**
+ * Get the label for declining or dismissing this action
+ *
+ * @return {Function} Deferred message
+ */
+mw.editcheck.EditCheckAction.prototype.getDismissLabel = function () {
+	return this.suggestion ?
+		OO.ui.deferMsg( 'editcheck-action-dismiss' ) :
+		OO.ui.deferMsg( 'editcheck-dialog-action-decline' );
 };
 
 /**
@@ -287,11 +328,13 @@ mw.editcheck.EditCheckAction.prototype.updateFrom = function () {
 /**
  * Refresh the rendered widget to reflect any changes since it was last built
  *
- * Currently only updates the card description but this could be extended if other getters become stale(-able) too
+ * Currently only updates the card description and body content, but this could be extended
+ * if other getters become stale(-able) too
  */
 mw.editcheck.EditCheckAction.prototype.refreshWidget = function () {
 	if ( this.widget ) {
 		this.widget.setMessage( this.getDescription() );
+		this.widget.setBodyContent( this.getBodyContent() );
 	}
 };
 
@@ -311,11 +354,14 @@ mw.editcheck.EditCheckAction.prototype.render = function ( collapsed, singleActi
 		name: this.getName(),
 		checkName: this.check.getName(),
 		configAnchor: this.getConfigAnchor(),
-		isSystemCheck: this.check.isSystemCheck(),
+		// The feedback/report menu doesn't apply to a system-generated follow-up card
+		overflowMenu: !!this.suggestion && !this.check.isSystemCheck(),
 		label: this.getTitle(),
+		subtitle: this.getSubtitle(),
 		message: this.getDescription(),
-		footer: this.getFooter(),
-		footerIcon: this.getFooterIcon(),
+		bodyContent: this.getBodyContent(),
+		attribution: this.getAttribution(),
+		attributionLink: this.getAttributionLink(),
 		prompt: this.getPrompt(),
 		choices: this.getChoices(),
 		mode: this.mode,

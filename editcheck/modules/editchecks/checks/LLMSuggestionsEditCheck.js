@@ -36,8 +36,8 @@ mw.editcheck.LLMSuggestionEditCheck.static.name = 'llmSuggestion';
 mw.editcheck.LLMSuggestionEditCheck.static.title = 'Model sourced suggestion';
 mw.editcheck.LLMSuggestionEditCheck.static.description = 'This suggestion comes from a model and should be verified before being followed';
 mw.editcheck.LLMSuggestionEditCheck.static.prompt = 'Do you think this suggestion is valid?';
-mw.editcheck.LLMSuggestionEditCheck.static.footer = msg( 'footer', 'Identified using an [https://www.mediawiki.org/wiki/VisualEditor/Suggestion_Mode/Model-generated_editing_suggestions#Research_findings open-weight language model]' );
-mw.editcheck.LLMSuggestionEditCheck.static.footerIcon = 'robot';
+mw.editcheck.LLMSuggestionEditCheck.static.attribution = 'ai';
+mw.editcheck.LLMSuggestionEditCheck.static.attributionLink = 'https://www.mediawiki.org/wiki/VisualEditor/Suggestion_Mode/Model-generated_editing_suggestions#Research_findings';
 
 mw.editcheck.LLMSuggestionEditCheck.static.choices = [
 	{

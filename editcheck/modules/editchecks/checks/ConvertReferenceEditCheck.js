@@ -42,8 +42,7 @@ mw.editcheck.ConvertReferenceEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-action-convert-reference' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

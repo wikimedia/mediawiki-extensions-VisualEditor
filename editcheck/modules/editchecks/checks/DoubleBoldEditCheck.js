@@ -36,8 +36,7 @@ mw.editcheck.DoubleBoldEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-double-bold-action-remove' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

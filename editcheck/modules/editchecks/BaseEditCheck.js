@@ -67,28 +67,47 @@ mw.editcheck.BaseEditCheck.static.defaultConfig = {
 mw.editcheck.BaseEditCheck.static.title = null;
 
 /**
+ * Subtitle of the edit check, shown below the title when the card is expanded
+ *
+ * Use only for one-line status or scope information that applies to the whole card.
+ * Experimental checks get a default subtitle.
+ *
+ * @type {jQuery|string|Function|OO.ui.HtmlSnippet|null}
+ */
+mw.editcheck.BaseEditCheck.static.subtitle = null;
+
+/**
  * Main message of the edit check
+ *
+ * Keep it to 5 lines at most. Link to a guideline rather than explaining it in full.
  *
  * @type {jQuery|string|Function|OO.ui.HtmlSnippet}
  */
 mw.editcheck.BaseEditCheck.static.description = null;
 
 /**
- * Footer message of the edit check
+ * Who or what flagged the issue
  *
- * @type {jQuery|string|Function|OO.ui.HtmlSnippet}
+ * - 'ai': identified by a machine learning model
+ * - 'human': reported by an editor (e.g. with an inline cleanup template)
+ *
+ * Shown as a standard attribution footer, see mw.editcheck.EditCheckActionWidget.
+ *
+ * @type {string|null}
  */
-mw.editcheck.BaseEditCheck.static.footer = null;
+mw.editcheck.BaseEditCheck.static.attribution = null;
 
 /**
- * Footer icon of the edit check
+ * Link to documentation about the model, for 'ai' attribution
  *
- * @type {string}
+ * @type {string|Function|null} URL, or a function returning one (e.g. OO.ui.deferMsg)
  */
-mw.editcheck.BaseEditCheck.static.footerIcon = null;
+mw.editcheck.BaseEditCheck.static.attributionLink = null;
 
 /**
- * Prompt message of the edit check
+ * Prompt message of the edit check: a question shown before the actions
+ *
+ * Keep it to 2 lines at most, and only add one when the editor needs it to decide.
  *
  * @type {jQuery|string|Function|OO.ui.HtmlSnippet}
  */
@@ -433,23 +452,43 @@ mw.editcheck.BaseEditCheck.prototype.getPrompt = function () {
 };
 
 /**
- * Get the footer of the check, if any
+ * Get the subtitle of the check, if any
  *
  * @param {mw.editcheck.EditCheckAction} action
  * @return {jQuery|string|Function|OO.ui.HtmlSnippet|undefined}
  */
-mw.editcheck.BaseEditCheck.prototype.getFooter = function () {
-	return this.constructor.static.footer || undefined;
+mw.editcheck.BaseEditCheck.prototype.getSubtitle = function () {
+	return this.constructor.static.subtitle || undefined;
 };
 
 /**
- * Get the footer icon of the check, if any
+ * Get the attribution type of the check, if any
  *
  * @param {mw.editcheck.EditCheckAction} action
- * @return {string|undefined}
+ * @return {string|undefined} 'ai' or 'human'
  */
-mw.editcheck.BaseEditCheck.prototype.getFooterIcon = function () {
-	return this.constructor.static.footerIcon || undefined;
+mw.editcheck.BaseEditCheck.prototype.getAttribution = function () {
+	return this.constructor.static.attribution || undefined;
+};
+
+/**
+ * Get the attribution link of the check, if any
+ *
+ * @param {mw.editcheck.EditCheckAction} action
+ * @return {string|undefined} URL
+ */
+mw.editcheck.BaseEditCheck.prototype.getAttributionLink = function () {
+	return OO.ui.resolveMsg( this.constructor.static.attributionLink ) || undefined;
+};
+
+/**
+ * Get additional content to show in the card body, after the description
+ *
+ * @param {mw.editcheck.EditCheckAction} action
+ * @return {jQuery|undefined}
+ */
+mw.editcheck.BaseEditCheck.prototype.getBodyContent = function () {
+	return undefined;
 };
 
 /**

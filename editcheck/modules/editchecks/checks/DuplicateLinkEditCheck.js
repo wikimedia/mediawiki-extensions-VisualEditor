@@ -54,7 +54,6 @@ mw.editcheck.DuplicateLinkEditCheck.static.choices = [
 	},
 	{
 		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' ),
 		modes: [ '', 'adjacent' ]
 	}
 ];

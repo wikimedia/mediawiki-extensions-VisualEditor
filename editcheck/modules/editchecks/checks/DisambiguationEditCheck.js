@@ -38,8 +38,7 @@ mw.editcheck.DisambiguationEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-action-update-link' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

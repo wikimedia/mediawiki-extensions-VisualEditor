@@ -30,9 +30,7 @@ mw.editcheck.CitationNeededEditCheck.static.title = OO.ui.deferMsg( 'editcheck-d
 
 mw.editcheck.CitationNeededEditCheck.static.description = ve.deferJQueryMsg( 'editcheck-dialog-addref-description' );
 
-mw.editcheck.CitationNeededEditCheck.static.footer = OO.ui.deferMsg( 'editcheck-citationneeded-footer' );
-
-mw.editcheck.CitationNeededEditCheck.static.footerIcon = 'userAvatar';
+mw.editcheck.CitationNeededEditCheck.static.attribution = 'human';
 
 mw.editcheck.CitationNeededEditCheck.static.name = 'citationNeeded';
 
@@ -42,8 +40,7 @@ mw.editcheck.CitationNeededEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-action-add-citation' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

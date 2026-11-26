@@ -48,8 +48,7 @@ mw.editcheck.YearLinkEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-yearlink-action-use', '2003' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

@@ -32,14 +32,15 @@ mw.editcheck.MaintenanceTemplateEditCheck.static.description = 'Act on this main
 
 mw.editcheck.MaintenanceTemplateEditCheck.static.name = 'maintenanceTemplate';
 
+mw.editcheck.MaintenanceTemplateEditCheck.static.attribution = 'human';
+
 mw.editcheck.MaintenanceTemplateEditCheck.static.choices = [
 	{
 		action: 'delete',
 		label: OO.ui.deferMsg( 'visualeditor-contextitemwidget-label-remove' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

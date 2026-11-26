@@ -38,8 +38,7 @@ mw.editcheck.ExternalLinkEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-action-remove-link' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 

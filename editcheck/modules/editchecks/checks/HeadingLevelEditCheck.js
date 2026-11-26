@@ -36,8 +36,7 @@ mw.editcheck.HeadingLevelEditCheck.static.choices = [
 		label: OO.ui.deferMsg( 'editcheck-headinglevel-action-adjust' )
 	},
 	{
-		action: 'dismiss',
-		label: OO.ui.deferMsg( 'ooui-dialog-process-dismiss' )
+		action: 'dismiss'
 	}
 ];
 
