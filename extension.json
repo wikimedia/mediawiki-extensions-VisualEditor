@@ -750,6 +750,7 @@
 				"editcheck/modules/styles/reviewmode.less",
 				"editcheck/modules/styles/EditCheckActionWidget.less",
 				"editcheck/modules/styles/SourceVerificationEditCheck.less",
+				"editcheck/modules/styles/SuggestedImageEditCheck.less",
 				"editcheck/modules/styles/EditCheckGutterSectionIconWidget.less",
 				"editcheck/modules/styles/EditCheckSuggestionsTool.less",
 				"editcheck/modules/dialogs/styles/EditCheckDialog.less",
@@ -759,7 +760,8 @@
 			],
 			"dependencies": [
 				"ext.visualEditor.articleTarget",
-				"oojs-ui.styles.icons-interactions"
+				"oojs-ui.styles.icons-interactions",
+				"oojs-ui.styles.icons-media"
 			],
 			"messages": [
 				"editcheck-action-dismiss",
@@ -840,6 +842,8 @@
 				"editcheck-sourceveri-reject-irrelevant",
 				"editcheck-sourceveri-reject-valid-nofix",
 				"editcheck-sourceveri-reject-other",
+				"editcheck-sourceveri-example-quote",
+				"editcheck-sourceveri-example-comments",
 				"editcheck-yearlink-title",
 				"editcheck-yearlink-description",
 				"editcheck-yearlink-action-use",

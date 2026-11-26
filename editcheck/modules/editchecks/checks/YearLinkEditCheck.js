@@ -36,16 +36,13 @@ mw.editcheck.YearLinkEditCheck.static.title = OO.ui.deferMsg( 'editcheck-yearlin
 
 mw.editcheck.YearLinkEditCheck.static.description = ve.deferJQueryMsg( 'editcheck-yearlink-description' );
 
+// The labels of the first two choices are set by #buildChoices
 mw.editcheck.YearLinkEditCheck.static.choices = [
 	{
-		action: 'useTarget',
-		// Example value for Special:EditChecks, actual value is set later
-		label: OO.ui.deferMsg( 'editcheck-yearlink-action-use', '1999' )
+		action: 'useTarget'
 	},
 	{
-		action: 'useLabel',
-		// Example value for Special:EditChecks, actual value is set later
-		label: OO.ui.deferMsg( 'editcheck-yearlink-action-use', '2003' )
+		action: 'useLabel'
 	},
 	{
 		action: 'dismiss'
@@ -54,7 +51,34 @@ mw.editcheck.YearLinkEditCheck.static.choices = [
 
 mw.editcheck.YearLinkEditCheck.static.linkClasses = [ ve.dm.MWInternalLinkAnnotation ];
 
+/* Static methods */
+
+/**
+ * Build the choices for a link whose target and label have different years
+ *
+ * @param {string} targetYear Year in the link target
+ * @param {string} labelYear Year in the link label
+ * @return {Object[]}
+ */
+mw.editcheck.YearLinkEditCheck.static.buildChoices = function ( targetYear, labelYear ) {
+	const choices = ve.copy( this.choices );
+	choices[ 0 ].label = ve.msg( 'editcheck-yearlink-action-use', targetYear );
+	choices[ 1 ].label = ve.msg( 'editcheck-yearlink-action-use', labelYear );
+	return choices;
+};
+
 /* Methods */
+
+/**
+ * @inheritdoc
+ */
+mw.editcheck.YearLinkEditCheck.prototype.getExampleActions = function ( suggestion ) {
+	return [
+		this.buildExampleAction( suggestion, {
+			choices: this.constructor.static.buildChoices( '1999', '2003' )
+		} )
+	];
+};
 
 /**
  * Extract a single year from the given text.
@@ -97,9 +121,7 @@ mw.editcheck.YearLinkEditCheck.prototype.checkNode = function ( node, surfaceMod
 			return null;
 		}
 
-		const choices = ve.copy( mw.editcheck.YearLinkEditCheck.static.choices );
-		choices[ 0 ].label = ve.msg( 'editcheck-yearlink-action-use', targetYear );
-		choices[ 1 ].label = ve.msg( 'editcheck-yearlink-action-use', labelYear );
+		const choices = this.constructor.static.buildChoices( targetYear, labelYear );
 
 		return this.buildActionFromLinkRange( annRange.range, surfaceModel, { choices } );
 	} );

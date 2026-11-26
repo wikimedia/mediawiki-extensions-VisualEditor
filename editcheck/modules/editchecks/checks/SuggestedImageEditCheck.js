@@ -44,6 +44,34 @@ mw.editcheck.SuggestedImageEditCheck.static.cachedPromises = new WeakMap();
 
 /* Static methods */
 
+/**
+ * Build the image thumbnail shown in the card
+ *
+ * @param {Object} imageMetadata
+ * @param {string} [imageMetadata.thumbUrl] Thumbnail URL. Without one, a placeholder is shown
+ *  (e.g. for the example on Special:EditChecks).
+ * @param {string} [imageMetadata.description] Image description, shown as a tooltip
+ * @param {string} [imageMetadata.descriptionUrl] File description page URL
+ * @return {jQuery}
+ */
+mw.editcheck.SuggestedImageEditCheck.static.buildThumbnail = function ( imageMetadata ) {
+	if ( !imageMetadata.thumbUrl ) {
+		return $( '<div>' )
+			.addClass( 've-ui-editCheckActionWidget-suggestedImage-placeholder' )
+			.append( new OO.ui.IconWidget( { icon: 'image' } ).$element );
+	}
+	const $img = $( '<img>' ).attr( 'src', imageMetadata.thumbUrl );
+	if ( imageMetadata.description ) {
+		$img.attr( 'title', imageMetadata.description );
+	}
+	if ( !imageMetadata.descriptionUrl ) {
+		return $img;
+	}
+	const $link = $( '<a>' ).append( $img );
+	ve.setAttributeSafe( $link[ 0 ], 'href', imageMetadata.descriptionUrl );
+	return $link;
+};
+
 mw.editcheck.SuggestedImageEditCheck.static.fetchSuggestions = function ( surfaceModel ) {
 	if ( !this.cachedPromises.has( surfaceModel ) ) {
 		this.cachedPromises.set( surfaceModel, new mw.Api().get( {
@@ -86,6 +114,16 @@ mw.editcheck.SuggestedImageEditCheck.static.fetchSuggestions = function ( surfac
 };
 
 /* Methods */
+
+/**
+ * @inheritdoc
+ */
+mw.editcheck.SuggestedImageEditCheck.prototype.getExampleActions = function ( suggestion ) {
+	return [
+		// No thumbnail URL, so the card shows a placeholder image
+		this.buildExampleAction( suggestion, { imageData: { metadata: {} } }, mw.editcheck.SuggestedImageEditCheckAction )
+	];
+};
 
 mw.editcheck.SuggestedImageEditCheck.prototype.onDocumentChange = function ( surfaceModel ) {
 	return this.constructor.static.fetchSuggestions( surfaceModel ).then( ( suggestions ) => {
@@ -197,11 +235,5 @@ mw.editcheck.SuggestedImageEditCheckAction.prototype.getBodyContent = function (
 	if ( !imageMetadata ) {
 		return undefined;
 	}
-	const $link = $( '<a>' ).append(
-		$( '<img>' )
-			.attr( 'src', imageMetadata.thumbUrl )
-			.attr( 'title', imageMetadata.description )
-	);
-	ve.setAttributeSafe( $link[ 0 ], 'href', imageMetadata.descriptionUrl );
-	return $link;
+	return this.check.constructor.static.buildThumbnail( imageMetadata );
 };

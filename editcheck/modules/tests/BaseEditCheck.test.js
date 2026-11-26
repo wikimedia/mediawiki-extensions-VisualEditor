@@ -1161,3 +1161,50 @@ QUnit.test( 'inAllowedNamespace', ( assert ) => {
 		assert.strictEqual( check.inAllowedNamespace(), caseItem.expected, caseItem.name );
 	} );
 } );
+
+QUnit.test( 'getExampleActions', ( assert ) => {
+	const factory = mw.editcheck.editCheckFactory;
+	// Every concrete check, including unregistered ones, as on Special:EditChecks
+	const checkClasses = Object.values( mw.editcheck ).filter(
+		( value ) => typeof value === 'function' &&
+			value.prototype instanceof mw.editcheck.BaseEditCheck &&
+			value.static.name
+	);
+	const examples = {};
+	checkClasses.forEach( ( CheckClass ) => {
+		const name = CheckClass.static.name;
+		[ false, true ].forEach( ( suggestion ) => {
+			const check = new CheckClass( null, factory.buildConfig( name ), suggestion );
+			const actions = check.getExampleActions( suggestion );
+			assert.true( actions.length > 0, `${ name } (suggestion: ${ suggestion }) has example actions` );
+			let $cards = $( [] );
+			actions.forEach( ( action ) => {
+				const widget = action.render( false, false );
+				$cards = $cards.add( widget.$element );
+				widget.destroy();
+			} );
+			examples[ name + ( suggestion ? ':suggestion' : '' ) ] = $cards;
+		} );
+	} );
+
+	assert.strictEqual(
+		examples.suggestedImage.find( '.ve-ui-editCheckActionWidget-suggestedImage-placeholder' ).length,
+		1,
+		'Suggested image example shows a placeholder image'
+	);
+	assert.strictEqual(
+		examples.llmSourceVerification.find( '.ve-ui-editCheckActionWidget-sourceVerification-quote' ).text(),
+		ve.msg( 'editcheck-sourceveri-example-quote' ),
+		'Source verification example shows a quote'
+	);
+	assert.deepEqual(
+		examples.yearLink.find( '.oo-ui-actionWidget' ).toArray().slice( 0, 2 ).map( ( el ) => el.textContent ),
+		[ ve.msg( 'editcheck-yearlink-action-use', '1999' ), ve.msg( 'editcheck-yearlink-action-use', '2003' ) ],
+		'Year link example has example years in its choices'
+	);
+	assert.strictEqual(
+		examples.duplicateLink.length,
+		1 + Object.keys( mw.editcheck.DuplicateLinkEditCheck.static.actionModes ).length,
+		'Default examples have one action for each action mode'
+	);
+} );

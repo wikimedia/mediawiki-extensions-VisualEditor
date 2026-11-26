@@ -281,7 +281,9 @@ mw.editcheck.SourceVerificationEditCheck.prototype.buildBodyContent = function (
 			);
 		footnotes.forEach( ( { $footnoteLabel, url }, index ) => {
 			const $footnoteLink = $( '<a>' ).append( $footnoteLabel );
-			ve.setAttributeSafe( $footnoteLink[ 0 ], 'href', url );
+			if ( url ) {
+				ve.setAttributeSafe( $footnoteLink[ 0 ], 'href', url );
+			}
 
 			$sourceLinks.append( $footnoteLink );
 
@@ -310,6 +312,22 @@ mw.editcheck.SourceVerificationEditCheck.prototype.buildBodyContent = function (
 	}
 
 	return $content;
+};
+
+/**
+ * @inheritdoc
+ */
+mw.editcheck.SourceVerificationEditCheck.prototype.getExampleActions = function ( suggestion ) {
+	return [
+		this.buildExampleAction( suggestion, {
+			suggestionData: {
+				quote: ve.msg( 'editcheck-sourceveri-example-quote' ),
+				comments: ve.msg( 'editcheck-sourceveri-example-comments' )
+			},
+			// Same format as ve.dm.MWReferenceNode#getFormattedRefLinkLabel. No URL, so it isn't a real link.
+			footnotes: [ { $footnoteLabel: $( '<span>' ).text( '[1]' ) } ]
+		}, mw.editcheck.SourceVerificationEditCheckAction )
+	];
 };
 
 /**

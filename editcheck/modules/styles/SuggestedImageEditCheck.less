@@ -1,0 +1,20 @@
+@import 'mediawiki.skin.variables.less';
+
+// Shown when there is no thumbnail URL, e.g. in the example on Special:EditChecks
+.ve-ui-editCheckActionWidget-suggestedImage-placeholder {
+	position: relative;
+	max-width: 240px;
+	height: 160px;
+	background-color: @background-color-neutral;
+	border-radius: @border-radius-base;
+
+	// Put the icon in the center of the placeholder.
+	// This selector overrides the static position of .oo-ui-iconWidget.
+	.oo-ui-iconElement-icon {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate( -50%, -50% );
+		opacity: @opacity-icon-placeholder;
+	}
+}

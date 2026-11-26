@@ -93,6 +93,8 @@
 	"editcheck-sourceveri-quote-label": "Label shown above a quoted excerpt from the source.",
 	"editcheck-sourceveri-go-to-source": "Label text shown before links to the cited source(s).",
 	"editcheck-sourceveri-model-comments": "Label shown above model-generated commentary explaining why the claim may not be supported.",
+	"editcheck-sourceveri-example-quote": "Example quote from a source, shown after {{msg-mw|editcheck-sourceveri-quote-label}} in the example source verification card on [[Special:EditChecks]]. In the editor, this is a real quote from the cited source.",
+	"editcheck-sourceveri-example-comments": "Example model comment, shown after {{msg-mw|editcheck-sourceveri-model-comments}} in the example source verification card on [[Special:EditChecks]]. In the editor, this comes from the model.",
 	"editcheck-sourceveri-footerlink": "{{notranslate}}\nLink to learn more about the source verification check model, used as the link in {{msg-mw|editcheck-attribution-ai-link}}",
 	"editcheck-sourceveri-reject-irrelevant": "Answer option for source verification check in response to {{msg-mw|editcheck-reject-description}}, for when the user thinks the suggestion does not apply.",
 	"editcheck-sourceveri-reject-valid-nofix": "Answer option for source verification check in response to {{msg-mw|editcheck-reject-description}}, for when the user thinks the suggestion applies but does not plan to fix it right now.",

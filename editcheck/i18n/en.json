@@ -90,6 +90,8 @@
 	"editcheck-sourceveri-quote-label": "The source says:",
 	"editcheck-sourceveri-go-to-source": "Go to source:",
 	"editcheck-sourceveri-model-comments": "Model comments:",
+	"editcheck-sourceveri-example-quote": "The bridge opened to traffic in 1932, after six years of construction.",
+	"editcheck-sourceveri-example-comments": "The source gives a different opening year than the article text.",
 	"editcheck-sourceveri-footerlink": "https://en.wikipedia.org/wiki/User:Alaexis/AI_Source_Verification",
 	"editcheck-sourceveri-reject-irrelevant": "Suggestion is irrelevant. The source supports this claim.",
 	"editcheck-sourceveri-reject-valid-nofix": "Suggestion is valid but I'm not going to fix this right now.",

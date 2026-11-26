@@ -29,7 +29,7 @@ function renderAction( action ) {
 }
 
 /**
- * Show a card for each action mode of a check
+ * Show a card for each example action of a check
  *
  * @param {jQuery} $container
  * @param {string} name Check name
@@ -41,23 +41,15 @@ function showCheck( $container, name, suggestion ) {
 		return;
 	}
 	const check = new CheckClass( null, factory.buildConfig( name ), suggestion );
-	const modeConfigs = Object.keys( CheckClass.static.actionModes ).map(
-		( mode ) => ve.extendObject( { mode }, CheckClass.static.actionModes[ mode ] )
-	);
-	[ {}, ...modeConfigs ].forEach( ( modeConfig ) => {
-		// An error in one mode must not stop the other modes
+	check.getExampleActions( suggestion ).forEach( ( action ) => {
+		// An error in one action must not stop the others
 		try {
-			const action = new mw.editcheck.EditCheckAction( ve.extendObject( {
-				check,
-				fragments: [],
-				suggestion
-			}, modeConfig ) );
 			if ( action.getTitle() || action.getDescription() ) {
 				const $card = renderAction( action );
 				$container.append( $card );
 			}
 		} catch ( e ) {
-			mw.log.error( `Special:EditChecks failed to show check '${ name }' in mode '${ modeConfig.mode || '' }'`, e );
+			mw.log.error( `Special:EditChecks failed to show check '${ name }' in mode '${ action.mode }'`, e );
 		}
 	} );
 }

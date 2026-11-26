@@ -492,6 +492,46 @@ mw.editcheck.BaseEditCheck.prototype.getBodyContent = function () {
 };
 
 /**
+ * Get example actions, for Special:EditChecks
+ *
+ * By default, this makes one action for each action mode (see static.actionModes),
+ * using the check's static title, description and choices.
+ *
+ * A check whose cards show data from the document or an API should override this, and
+ * build its actions in the same way as in the editor, but with example data. Then the
+ * example cards go through the same rendering code as the real ones.
+ *
+ * This is called for each place the examples are shown, so it must make new actions each time.
+ *
+ * @param {boolean} suggestion Show the actions as suggestions
+ * @return {mw.editcheck.EditCheckAction[]}
+ */
+mw.editcheck.BaseEditCheck.prototype.getExampleActions = function ( suggestion ) {
+	const actionModes = this.constructor.static.actionModes;
+	const modeConfigs = Object.keys( actionModes ).map(
+		( mode ) => ve.extendObject( { mode }, actionModes[ mode ] )
+	);
+	return [ {}, ...modeConfigs ].map( ( modeConfig ) => this.buildExampleAction( suggestion, modeConfig ) );
+};
+
+/**
+ * Build an action with no fragments, for #getExampleActions
+ *
+ * @param {boolean} suggestion Show the action as a suggestion
+ * @param {Object} [config] Action config, see mw.editcheck.EditCheckAction
+ * @param {Function} [ActionClass=mw.editcheck.EditCheckAction] Action class
+ * @return {mw.editcheck.EditCheckAction}
+ */
+mw.editcheck.BaseEditCheck.prototype.buildExampleAction = function ( suggestion, config, ActionClass ) {
+	ActionClass = ActionClass || mw.editcheck.EditCheckAction;
+	return new ActionClass( ve.extendObject( {
+		check: this,
+		fragments: [],
+		suggestion
+	}, config ) );
+};
+
+/**
  * @param {mw.editcheck.EditCheckAction} action
  * @return {jQuery|string|Function|OO.ui.HtmlSnippet}
  */
