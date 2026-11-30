@@ -291,10 +291,32 @@ mw.editcheck.EditCheckActionWidget.prototype.buildAttribution = function ( type,
  * Open suggestion mode feedback dialog
  */
 mw.editcheck.EditCheckActionWidget.prototype.onFeedbackSelect = function () {
-	const wikiID = mw.config.get( 'wgWikiID' ),
-		pageName = mw.config.get( 'wgRelevantPageName' );
+
+	const pageLink = () => {
+		const interwikiPrefixes = {
+			wikipedia: 'w',
+			wiktionary: 'wikt',
+			wikibooks: 'b',
+			wikinews: 'n',
+			wikiquote: 'q',
+			wikisource: 's',
+			wikiversity: 'v',
+			wikivoyage: 'voy'
+		};
+
+		const title = mw.Title.newFromText( mw.config.get( 'wgRelevantPageName' ) );
+		const text = title.getPrefixedText();
+		const server = new URL( mw.config.get( 'wgCanonicalServer' ) );
+		const match = server.hostname.match( /^([a-z0-9-]+)\.([a-z]+)\.org$/ );
+		const prefix = match && interwikiPrefixes[ match[ 2 ] ];
+		if ( prefix ) {
+			return `[[:${ prefix }:${ match[ 1 ] }:${ text }|${ text }]]`;
+		}
+		return `[${ server.origin }${ title.getUrl() } ${ text }]`;
+	};
+	const wikiID = mw.config.get( 'wgWikiID' );
 	const contents = {
-		subject: `${ this.name } on ${ pageName } at ${ wikiID }`
+		subject: `${ this.name } on ${ pageLink() } at ${ wikiID }`
 	};
 	if ( !this.feedbackPromise ) {
 		this.feedbackPromise = mw.loader.using( 'mediawiki.feedback' ).then( () => {
