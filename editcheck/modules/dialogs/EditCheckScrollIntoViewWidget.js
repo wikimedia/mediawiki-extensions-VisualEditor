@@ -64,7 +64,7 @@ ve.ui.EditCheckScrollIntoViewWidget = function VeUiEditCheckScrollIntoViewWidget
 			this.emit( 'visibilityChange' );
 			this.updateDebounced();
 		},
-		{ threshold: [ 0.3 ] }
+		{ threshold: [ OO.ui.isMobile() ? 0 : 0.3 ] }
 	) : null;
 
 	this.fullPageButtonObserver = null;
