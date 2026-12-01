@@ -11,13 +11,9 @@ use MediaWiki\ResourceLoader\FileModule;
  */
 class VisualEditorFileModule extends FileModule {
 
-	public function __construct(
-		array $options = [],
-		?string $localBasePath = null,
-		?string $remoteBasePath = null
-	) {
+	public function __construct( array $options = [] ) {
 		if ( !isset( $options['veModules'] ) || !is_array( $options['veModules'] ) ) {
-			parent::__construct( $options, $localBasePath, $remoteBasePath );
+			parent::__construct( $options );
 			return;
 		}
 
@@ -93,6 +89,6 @@ class VisualEditorFileModule extends FileModule {
 			$options['styles'] = $styles;
 		}
 
-		parent::__construct( $options, $localBasePath, $remoteBasePath );
+		parent::__construct( $options );
 	}
 }
