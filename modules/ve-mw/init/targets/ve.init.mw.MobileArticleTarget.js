@@ -79,10 +79,6 @@ ve.init.mw.MobileArticleTarget.static.toolbarGroups = [
 		demote: [ 'strikethrough', 'code', 'underline', 'language', 'clear' ]
 	},
 	{
-		name: 'link',
-		include: [ 'link' ]
-	},
-	{
 		name: 'insert',
 		label: OO.ui.deferMsg( 'visualeditor-toolbar-insert' ),
 		title: OO.ui.deferMsg( 'visualeditor-toolbar-insert' ),
@@ -91,7 +87,8 @@ ve.init.mw.MobileArticleTarget.static.toolbarGroups = [
 			icon: 'add'
 		},
 		// This is the default for include=*, but that's not guaranteed:
-		type: 'list'
+		type: 'list',
+		promoteToBar: [ 'link' ]
 	},
 	{
 		name: 'editMode',
@@ -117,17 +114,24 @@ if ( mobileInsertMenu ) {
 	const insertGroup = ve.init.mw.MobileArticleTarget.static.toolbarGroups[ insertGroupIndex ];
 	if ( mobileInsertMenu === true ) {
 		insertGroup.include = '*';
-		insertGroup.forceExpand = [ 'transclusion', 'insertTable' ];
-		insertGroup.promote = [ 'transclusion', 'insertTable' ];
+		insertGroup.forceExpand = [ 'link', 'transclusion', 'insertTable' ];
+		insertGroup.promote = [ 'link', 'transclusion', 'insertTable' ];
 		insertGroup.exclude = [ { group: 'format' }, { group: 'history' }, { group: 'structure' }, 'gallery', 'media', 'mwSignature' ];
 	} else {
 		insertGroup.include = mobileInsertMenu;
 		// Citoid sets this up, so we need to force it for everything:
-		insertGroup.forceExpand = mobileInsertMenu;
+		insertGroup.forceExpand = [ 'link', ...mobileInsertMenu ];
+		insertGroup.promote = [ 'link' ];
 	}
 } else {
 	// Feature disabled, remove the insert group
-	ve.init.mw.MobileArticleTarget.static.toolbarGroups.splice( insertGroupIndex, 1 );
+	ve.init.mw.MobileArticleTarget.static.toolbarGroups.splice( insertGroupIndex, 1,
+		// Link tool goes at the top level when there is no insert menu
+		{
+			name: 'link',
+			include: [ 'link' ]
+		}
+	);
 }
 
 ve.init.mw.MobileArticleTarget.static.trackingName = 'mobile';
