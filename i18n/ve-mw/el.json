@@ -24,7 +24,8 @@
 			"UnchartedViolator",
 			"Αντιγόνη",
 			"Ανώνυμος Βικιπαιδιστής",
-			"Warudo"
+			"Warudo",
+			"Jimkats"
 		]
 	},
 	"collabpad-doctitle": "CollabPad: $1",
@@ -194,7 +195,7 @@
 	"visualeditor-dialog-transclusion-confirmation-discard": "Απόρριψη επεξεργασιών",
 	"visualeditor-dialog-transclusion-confirmation-reject": "Συνέχεια επεξεργασίας",
 	"visualeditor-dialog-transclusion-contextitem-description": "Δημιουργήθηκε από: $1",
-	"visualeditor-dialog-transclusion-contextitem-loading": "Φόρτωση…",
+	"visualeditor-dialog-transclusion-contextitem-loading": "Φορτώνει…",
 	"visualeditor-dialog-transclusion-expand-options": "Εμφάνιση επιλογών",
 	"visualeditor-dialog-transclusion-filter-hide-unused": "Απόκρυψη αχρησιμοποίητων πεδίων",
 	"visualeditor-dialog-transclusion-filter-no-match": "Δεν βρέθηκαν αντιστοιχίες",
