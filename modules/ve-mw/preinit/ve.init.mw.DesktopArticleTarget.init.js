@@ -1595,6 +1595,7 @@
 
 						switchToolbar.setup( [ {
 							name: 'editMode',
+							align: 'after',
 							type: 'list',
 							icon: 'edit',
 							title: mw.msg( 'visualeditor-mweditmode-tooltip' ),
