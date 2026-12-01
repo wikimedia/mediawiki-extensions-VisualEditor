@@ -38,6 +38,7 @@ ve.ui.EditCheckScrollIntoViewWidget = function VeUiEditCheckScrollIntoViewWidget
 
 	this.target = ve.init.target;
 
+	this.observedElements = new Set();
 	this.trackedElements = new Map();
 	this.fullPageIntersecting = false;
 	this.attentionActive = false;
@@ -55,17 +56,14 @@ ve.ui.EditCheckScrollIntoViewWidget = function VeUiEditCheckScrollIntoViewWidget
 	} );
 
 	this.target.connect( this, { virtualKeyboardChange: 'update' } );
+	this.toolbar = this.target.getToolbar();
+	if ( this.toolbar ) {
+		this.toolbar.connect( this, { resize: 'rebuildObserver' } );
+	}
 
-	this.observer = window.IntersectionObserver ? new IntersectionObserver(
-		( entries ) => {
-			entries.forEach( ( entry ) => {
-				this.trackedElements.set( entry.target, entry );
-			} );
-			this.emit( 'visibilityChange' );
-			this.updateDebounced();
-		},
-		{ threshold: [ OO.ui.isMobile() ? 0 : 0.3 ] }
-	) : null;
+	this.observer = null;
+	this.observerRootMargin = null;
+	this.rebuildObserver();
 
 	this.fullPageButtonObserver = null;
 	if ( mw.config.get( 'wgVisualEditorConfig' ).enableVisualSectionEditing ) {
@@ -103,6 +101,7 @@ ve.ui.EditCheckScrollIntoViewWidget.prototype.clear = function () {
 	if ( this.observer ) {
 		this.observer.disconnect();
 	}
+	this.observedElements.clear();
 	this.trackedElements.clear();
 };
 
@@ -114,13 +113,64 @@ ve.ui.EditCheckScrollIntoViewWidget.prototype.clear = function () {
  */
 ve.ui.EditCheckScrollIntoViewWidget.prototype.destroy = function () {
 	this.target.disconnect( this );
+	if ( this.toolbar ) {
+		this.toolbar.disconnect( this );
+	}
 	if ( this.observer ) {
 		this.observer.disconnect();
 	}
 	if ( this.fullPageButtonObserver ) {
 		this.fullPageButtonObserver.disconnect();
 	}
+	this.observedElements.clear();
 	this.trackedElements.clear();
+};
+
+/**
+ * Get the rootMargin excluding the area covered by a floating mobile toolbar
+ *
+ * @private
+ * @return {string} rootMargin value for the IntersectionObserver
+ */
+ve.ui.EditCheckScrollIntoViewWidget.prototype.getObserverRootMargin = function () {
+	if ( !OO.ui.isMobile() ) {
+		return '0px';
+	}
+	const padding = this.target.getToolbarSurfacePadding();
+	return '-' + ( padding ? padding.top : 0 ) + 'px 0px 0px 0px';
+};
+
+/**
+ * (Re)build the tracked-elements observer with the current rootMargin
+ *
+ * @private
+ */
+ve.ui.EditCheckScrollIntoViewWidget.prototype.rebuildObserver = function () {
+	if ( !window.IntersectionObserver ) {
+		return;
+	}
+	const rootMargin = this.getObserverRootMargin();
+	if ( this.observer && rootMargin === this.observerRootMargin ) {
+		return;
+	}
+	if ( this.observer ) {
+		this.observer.disconnect();
+	}
+	this.observer = new IntersectionObserver(
+		( entries ) => {
+			entries.forEach( ( entry ) => {
+				this.trackedElements.set( entry.target, entry );
+			} );
+			this.emit( 'visibilityChange' );
+			this.updateDebounced();
+		},
+		{
+			threshold: [ OO.ui.isMobile() ? 0 : 0.3 ],
+			rootMargin
+		}
+	);
+	this.observerRootMargin = rootMargin;
+	this.observedElements.forEach( ( element ) => this.observer.observe( element ) );
 };
 
 /**
@@ -129,6 +179,7 @@ ve.ui.EditCheckScrollIntoViewWidget.prototype.destroy = function () {
  * @param {Element} element
  */
 ve.ui.EditCheckScrollIntoViewWidget.prototype.observe = function ( element ) {
+	this.observedElements.add( element );
 	if ( this.observer ) {
 		this.observer.observe( element );
 	}
