@@ -17,6 +17,8 @@ class LinkedArtifactsClient {
 
 	public const PURPOSE_READ = 'read';
 
+	public const PURPOSE_PREFETCH = 'prefetch';
+
 	public function coversPage(
 		string $artifactName,
 		string|false $wikiId,
@@ -55,26 +57,5 @@ class LinkedArtifactResponse {
 
 	public function getJsonBody(): ?array {
 		return null;
-	}
-}
-
-namespace MediaWiki\Extension\EventBus\LinkedArtifacts\Job;
-
-use MediaWiki\JobQueue\JobSpecification;
-use Wikimedia\Timestamp\ConvertibleTimestamp;
-
-class LinkedArtifactPrefetchJob {
-
-	public static function newRevisionJobSpec(
-		string $artifactName,
-		string $wikiId,
-		int $pageId,
-		int $revisionId,
-		bool $isReconciliationRequest = false,
-		?string $triggerEventType = null,
-		?string $triggerCause = null,
-		?ConvertibleTimestamp $triggerTimestamp = null
-	): JobSpecification {
-		return new JobSpecification( '', [] );
 	}
 }

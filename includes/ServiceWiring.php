@@ -15,7 +15,6 @@ use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\VisualEditor\EditCheck\EditSuggestionCounts\EditSuggestionsCountsLookup;
 use MediaWiki\Extension\VisualEditor\Services\VisualEditorAvailabilityLookup;
 use MediaWiki\MediaWikiServices;
-use MediaWiki\WikiMap\WikiMap;
 
 // PHP unit does not understand code coverage for this file
 // as the @covers annotation cannot cover a specific file
@@ -52,9 +51,7 @@ return [
 				$services->getService( 'EventBus.LinkedArtifactsClient' ) :
 				null,
 			$services->getPageStore(),
-			$services->getMainWANObjectCache(),
-			$services->getJobQueueGroup(),
-			WikiMap::getCurrentWikiId()
+			$services->getMainWANObjectCache()
 		);
 	},
 ];

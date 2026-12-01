@@ -2,12 +2,10 @@
 
 namespace MediaWiki\Extension\VisualEditor\EditCheck\Tests\Unit\EditSuggestionCounts;
 
-use MediaWiki\Extension\EventBus\LinkedArtifacts\Job\LinkedArtifactPrefetchJob;
+use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\EventBus\LinkedArtifacts\LinkedArtifactResponse;
 use MediaWiki\Extension\EventBus\LinkedArtifacts\LinkedArtifactsClient;
 use MediaWiki\Extension\VisualEditor\EditCheck\EditSuggestionCounts\EditSuggestionsCountsLookup;
-use MediaWiki\JobQueue\JobQueueGroup;
-use MediaWiki\JobQueue\JobSpecification;
 use MediaWiki\Page\ExistingPageRecord;
 use MediaWiki\Page\PageLookup;
 use MediaWiki\Title\Title;
@@ -65,6 +63,11 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 		}
 	}
 
+	protected function tearDown(): void {
+		DeferredUpdates::clearPendingUpdates();
+		parent::tearDown();
+	}
+
 	private function newTitle( bool $exists = true ): Title {
 		$title = $this->createMock( Title::class );
 		$title->method( 'exists' )->willReturn( $exists );
@@ -85,19 +88,37 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 	 * @param bool $covers
 	 * @param array<int,LinkedArtifactResponse> $responses Keyed by revision ID
 	 * @param int[]|null &$fetchedRevIds
+	 * @param array<int,LinkedArtifactResponse> $computeResponses Keyed by revision ID, for fetches
+	 *  that let LAC compute the artifact
+	 * @param int[]|null &$computedRevIds
 	 * @return LinkedArtifactsClient
 	 */
-	private function newClient( bool $covers, array $responses, ?array &$fetchedRevIds = null ): LinkedArtifactsClient {
+	private function newClient(
+		bool $covers,
+		array $responses,
+		?array &$fetchedRevIds = null,
+		array $computeResponses = [],
+		?array &$computedRevIds = null
+	): LinkedArtifactsClient {
 		$fetchedRevIds = [];
+		$computedRevIds = [];
 		$client = $this->createMock( LinkedArtifactsClient::class );
 		$client->method( 'coversPage' )
 			->with( 'edit_suggestions_counts', false, self::PAGE_ID, 0 )
 			->willReturn( $covers );
 		$client->method( 'fetchRevisionArtifact' )->willReturnCallback(
-			function ( $name, $wikiId, $pageId, $revId, $timeout, $cacheControl ) use ( $responses, &$fetchedRevIds ) {
+			function ( $name, $wikiId, $pageId, $revId, $timeout, $cacheControl, $purpose = 'read' ) use (
+				$responses, &$fetchedRevIds, $computeResponses, &$computedRevIds
+			) {
 				$this->assertSame( 'edit_suggestions_counts', $name );
-				$this->assertSame( LinkedArtifactsClient::CACHE_CONTROL_ONLY_IF_CACHED, $cacheControl );
+				$this->assertFalse( $wikiId );
 				$this->assertSame( $revId === self::CONFIG_REV_ID ? self::CONFIG_PAGE_ID : self::PAGE_ID, $pageId );
+				if ( $cacheControl === null ) {
+					$this->assertSame( LinkedArtifactsClient::PURPOSE_PREFETCH, $purpose );
+					$computedRevIds[] = $revId;
+					return $computeResponses[$revId] ?? new LinkedArtifactResponse( 500 );
+				}
+				$this->assertSame( LinkedArtifactsClient::CACHE_CONTROL_ONLY_IF_CACHED, $cacheControl );
 				$fetchedRevIds[] = $revId;
 				return $responses[$revId] ?? new LinkedArtifactResponse( 504 );
 			}
@@ -110,7 +131,7 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 	}
 
 	private function newLookup(
-		?LinkedArtifactsClient $client, bool $configPageExists = true, ?JobQueueGroup $jobQueueGroup = null
+		?LinkedArtifactsClient $client, bool $configPageExists = true, ?WANObjectCache $cache = null
 	): EditSuggestionsCountsLookup {
 		$configPage = $this->createMock( ExistingPageRecord::class );
 		$configPage->method( 'getId' )->willReturn( self::CONFIG_PAGE_ID );
@@ -122,9 +143,7 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 		return new EditSuggestionsCountsLookup(
 			$client,
 			$pageLookup,
-			new WANObjectCache( [ 'cache' => new HashBagOStuff() ] ),
-			$jobQueueGroup ?? $this->createMock( JobQueueGroup::class ),
-			'testwiki'
+			$cache ?? new WANObjectCache( [ 'cache' => new HashBagOStuff() ] )
 		);
 	}
 
@@ -173,30 +192,74 @@ class EditSuggestionsCountsLookupTest extends MediaWikiUnitTestCase {
 		);
 	}
 
-	public function testGetCountConfigsNotCachedQueuesPrefetch(): void {
-		$jobQueueGroup = $this->createMock( JobQueueGroup::class );
-		$jobQueueGroup->expects( $this->once() )->method( 'lazyPush' )->willReturnCallback(
-			function ( JobSpecification $job ) {
-				$params = $job->getParams();
-				$this->assertSame( 'edit_suggestions_counts', $params[LinkedArtifactPrefetchJob::ARTIFACT_NAME_PARAM] );
-				$this->assertSame( 'testwiki', $params[LinkedArtifactPrefetchJob::WIKI_ID_PARAM] );
-				$this->assertSame( self::CONFIG_PAGE_ID, $params[LinkedArtifactPrefetchJob::PAGE_ID_PARAM] );
-				$this->assertSame( self::CONFIG_REV_ID, $params[LinkedArtifactPrefetchJob::REVISION_ID_PARAM] );
-			}
+	public function testGetCountConfigsNotCachedComputesAfterResponse(): void {
+		$client = $this->newClient(
+			true,
+			[ self::REV_ID => self::ok( self::ARTIFACT ) ],
+			$fetchedRevIds,
+			[ self::CONFIG_REV_ID => self::ok( self::CONFIGS ) ],
+			$computedRevIds
 		);
-		$lookup = $this->newLookup(
-			$this->newClient( true, [ self::REV_ID => self::ok( self::ARTIFACT ) ] ), true, $jobQueueGroup
-		);
+		$lookup = $this->newLookup( $client );
 		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
-		// The miss is cached, so the job is queued once
+		// The miss is cached, so the compute is added once
 		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		$this->assertSame( [], $computedRevIds );
+		$this->assertSame( 1, DeferredUpdates::pendingUpdatesCount() );
+
+		DeferredUpdates::doUpdates();
+		$this->assertSame( [ self::CONFIG_REV_ID ], $computedRevIds );
+		// The computed configs replace the cached miss
+		$this->assertSame( 3, $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		$this->assertSame( [ self::REV_ID, self::CONFIG_REV_ID ], $fetchedRevIds );
 	}
 
-	public function testGetCountNotCachedDoesNotQueuePrefetch(): void {
-		$jobQueueGroup = $this->createMock( JobQueueGroup::class );
-		$jobQueueGroup->expects( $this->never() )->method( 'lazyPush' );
-		$lookup = $this->newLookup( $this->newClient( true, [] ), true, $jobQueueGroup );
+	public function testGetCountConfigsComputeFails(): void {
+		$client = $this->newClient(
+			true, [ self::REV_ID => self::ok( self::ARTIFACT ) ], $fetchedRevIds, [], $computedRevIds
+		);
+		$lookup = $this->newLookup( $client );
 		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		DeferredUpdates::doUpdates();
+		$this->assertSame( [ self::CONFIG_REV_ID ], $computedRevIds );
+		// The miss stays cached
+		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		$this->assertSame( [ self::REV_ID, self::CONFIG_REV_ID ], $fetchedRevIds );
+	}
+
+	public function testGetCountConfigsMissComputesOncePerExpiry(): void {
+		$time = 1_000_000;
+		$cache = new WANObjectCache( [ 'cache' => new HashBagOStuff() ] );
+		$cache->setMockTime( $time );
+		$client = $this->newClient(
+			true, [ self::REV_ID => self::ok( self::ARTIFACT ) ], $fetchedRevIds, [], $computedRevIds
+		);
+		$lookup = $this->newLookup( $client, true, $cache );
+		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		$this->assertSame( 1, DeferredUpdates::pendingUpdatesCount() );
+		DeferredUpdates::clearPendingUpdates();
+
+		// Near the end of the cached miss, pre-emptive refresh would be very likely
+		$time += 59;
+		for ( $i = 0; $i < 50; $i++ ) {
+			$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		}
+		$this->assertSame( 0, DeferredUpdates::pendingUpdatesCount() );
+		$this->assertSame( [ self::REV_ID, self::CONFIG_REV_ID ], $fetchedRevIds );
+
+		// After the miss expires, one request computes again
+		$time += 2;
+		for ( $i = 0; $i < 50; $i++ ) {
+			$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		}
+		$this->assertSame( 1, DeferredUpdates::pendingUpdatesCount() );
+		$this->assertSame( [ self::REV_ID, self::CONFIG_REV_ID, self::CONFIG_REV_ID ], $fetchedRevIds );
+	}
+
+	public function testGetCountNotCachedDoesNotCompute(): void {
+		$lookup = $this->newLookup( $this->newClient( true, [] ) );
+		$this->assertNull( $lookup->getCount( $this->newTitle(), $this->newUser() ) );
+		$this->assertSame( 0, DeferredUpdates::pendingUpdatesCount() );
 	}
 
 	public static function provideGetConfigForCount(): iterable {

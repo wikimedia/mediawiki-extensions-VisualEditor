@@ -4,9 +4,8 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\VisualEditor\EditCheck\EditSuggestionCounts;
 
-use MediaWiki\Extension\EventBus\LinkedArtifacts\Job\LinkedArtifactPrefetchJob;
+use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\Extension\EventBus\LinkedArtifacts\LinkedArtifactsClient;
-use MediaWiki\JobQueue\JobQueueGroup;
 use MediaWiki\Page\PageLookup;
 use MediaWiki\Title\Title;
 use MediaWiki\User\User;
@@ -18,7 +17,7 @@ use Wikimedia\ObjectCache\WANObjectCache;
  *
  * The check configs are stored in LAC as the artifact of MediaWiki:Editcheck-config.json,
  * which never has suggestions of its own. Edits to that page do not prefetch it, so a
- * miss queues a prefetch job.
+ * miss makes LAC compute it after the response is sent.
  */
 class EditSuggestionsCountsLookup {
 
@@ -33,12 +32,15 @@ class EditSuggestionsCountsLookup {
 
 	private const TIMEOUT_MS = 500;
 
+	/**
+	 * More than the 30s LAC lambda timeout at WMF. The reader does not wait for this.
+	 */
+	private const COMPUTE_TIMEOUT_MS = 35000;
+
 	public function __construct(
 		private readonly ?LinkedArtifactsClient $linkedArtifactsClient,
 		private readonly PageLookup $pageLookup,
 		private readonly WANObjectCache $cache,
-		private readonly JobQueueGroup $jobQueueGroup,
-		private readonly string $wikiId,
 	) {
 	}
 
@@ -150,18 +152,18 @@ class EditSuggestionsCountsLookup {
 	/**
 	 * @param int $pageId
 	 * @param int $revisionId
-	 * @param bool $prefetchOnMiss Queue a prefetch job if LAC doesn't have it
+	 * @param bool $computeOnMiss Make LAC compute the artifact after the response if it doesn't have it
 	 * @return array|null Decoded artifact, or null if LAC doesn't have it
 	 */
-	private function fetchArtifact( int $pageId, int $revisionId, bool $prefetchOnMiss = false ): ?array {
+	private function fetchArtifact( int $pageId, int $revisionId, bool $computeOnMiss = false ): ?array {
 		$client = $this->linkedArtifactsClient;
-		$jobQueueGroup = $this->jobQueueGroup;
-		$wikiId = $this->wikiId;
-		return $this->cache->getWithSetCallback(
-			$this->cache->makeKey( 'visualeditor-editsuggestionscounts', $revisionId ),
+		$cache = $this->cache;
+		$key = $cache->makeKey( 'visualeditor-editsuggestionscounts', $revisionId );
+		return $cache->getWithSetCallback(
+			$key,
 			WANObjectCache::TTL_DAY,
 			static function ( $oldValue, &$ttl ) use (
-				$client, $jobQueueGroup, $wikiId, $pageId, $revisionId, $prefetchOnMiss
+				$client, $cache, $key, $pageId, $revisionId, $computeOnMiss
 			) {
 				$response = $client->fetchRevisionArtifact(
 					self::ARTIFACT_NAME,
@@ -176,14 +178,34 @@ class EditSuggestionsCountsLookup {
 					// Cache misses and failures briefly so a slow or missing LAC
 					// doesn't hold up every page view
 					$ttl = WANObjectCache::TTL_MINUTE;
-					if ( $prefetchOnMiss ) {
-						$jobQueueGroup->lazyPush( LinkedArtifactPrefetchJob::newRevisionJobSpec(
-							self::ARTIFACT_NAME, $wikiId, $pageId, $revisionId
-						) );
+					if ( $computeOnMiss ) {
+						// Do not queue a prefetch job. The job queue for this artifact
+						// can be hours behind, and all counts are null until this is done.
+						DeferredUpdates::addCallableUpdate( static function () use (
+							$client, $cache, $key, $pageId, $revisionId
+						) {
+							$response = $client->fetchRevisionArtifact(
+								self::ARTIFACT_NAME,
+								false,
+								$pageId,
+								$revisionId,
+								self::COMPUTE_TIMEOUT_MS,
+								null,
+								LinkedArtifactsClient::PURPOSE_PREFETCH
+							);
+							$data = $response->isSuccess() ? $response->getJsonBody() : null;
+							if ( $data !== null ) {
+								$cache->set( $key, $data, WANObjectCache::TTL_DAY );
+							}
+						} );
 					}
 				}
 				return $data;
-			}
+			},
+			// Only one request per datacenter runs the callback on a miss, so that a burst of
+			// page views does not make LAC compute the artifact many times. Pre-emptive refresh
+			// does not use this lock, so turn it off.
+			$computeOnMiss ? [ 'busyValue' => static fn () => null, 'lockTSE' => 30, 'lowTTL' => 0 ] : []
 		);
 	}
 }
