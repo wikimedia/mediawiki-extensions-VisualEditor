@@ -125,6 +125,33 @@ mw.editcheck.SourceVerificationEditCheck.static.fetchSuggestions = function ( su
  * @param {boolean} suggestion.tracked
  * @param {string} reason
  */
+mw.editcheck.SourceVerificationEditCheck.static.dismissedStorageKey = 'editcheck-sourceveri-dismissed-suggestions';
+
+/**
+ * Check if suggestion was dismissed in an earlier session
+ *
+ * @param {string} id
+ * @return {boolean}
+ */
+mw.editcheck.SourceVerificationEditCheck.static.isPersistentlyDismissed = function ( id ) {
+	const ids = mw.storage.getObject( this.dismissedStorageKey );
+	return Array.isArray( ids ) && ids.includes( id );
+};
+
+/**
+ * Record in local storage that a suggestion was dismissed
+ *
+ * @param {string} id
+ */
+mw.editcheck.SourceVerificationEditCheck.static.persistDismissal = function ( id ) {
+	const ids = mw.storage.getObject( this.dismissedStorageKey );
+	const dismissedIds = Array.isArray( ids ) ? ids : [];
+	if ( !dismissedIds.includes( id ) ) {
+		dismissedIds.push( id );
+		mw.storage.setObject( this.dismissedStorageKey, dismissedIds );
+	}
+};
+
 mw.editcheck.SourceVerificationEditCheck.static.logSuggestionNotApplied = function ( suggestion, reason ) {
 	if ( suggestion.tracked ) {
 		return;
@@ -147,7 +174,10 @@ mw.editcheck.SourceVerificationEditCheck.prototype.onBranchNodeChange = function
 	return this.constructor.static.fetchSuggestions( surfaceModel ).then( ( suggestions ) => suggestions.map( ( suggestion ) => {
 		const fragment = suggestion.fragment;
 		const range = fragment.getSelection().getRange();
-		if ( this.isDismissedId( suggestion.suggestion_id ) ) {
+		if (
+			this.isDismissedId( suggestion.suggestion_id ) ||
+			this.constructor.static.isPersistentlyDismissed( suggestion.suggestion_id )
+		) {
 			return null;
 		}
 		if (
@@ -395,6 +425,7 @@ mw.editcheck.SourceVerificationEditCheck.prototype.act = function ( choice, acti
 			]
 		} ).then( ( reason ) => {
 			this.dismiss( action );
+			this.constructor.static.persistDismissal( action.id );
 			controller.removeAction( 'onBranchNodeChange', action, false );
 			ve.track( 'activity.editCheck-' + this.constructor.static.name, { action: `${ choice }-reason-${ reason }-id-${ action.id }` } );
 			if ( reason === 'valid' && this.config.templateToInsert ) {
@@ -402,6 +433,19 @@ mw.editcheck.SourceVerificationEditCheck.prototype.act = function ( choice, acti
 					action.fragments[ action.fragments.length - 1 ],
 					this.config.templateToInsert
 				).then( () => ( { action: choice, reason } ) );
+			}
+			if ( reason === 'irrelevant' ) {
+				mw.editcheck.fetchTimeout( 'https://source-verification-suggestions.wmcloud.org/v1/models/editing-suggestions:dismiss', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(
+						/* eslint-disable camelcase */
+						{
+							suggestion_id: action.id
+						}
+						/* eslint-enable camelcase */
+					)
+				} );
 			}
 			return ve.createDeferred().resolve( { action: choice, reason } ).promise();
 		} );

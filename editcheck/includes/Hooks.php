@@ -86,7 +86,7 @@ class Hooks implements
 						}, "" ),
 					],
 				],
-				"dependencies" => [ 'ext.visualEditor.editCheck' ],
+				"dependencies" => [ 'ext.visualEditor.editCheck', 'mediawiki.storage' ],
 			] ] );
 	}
 
