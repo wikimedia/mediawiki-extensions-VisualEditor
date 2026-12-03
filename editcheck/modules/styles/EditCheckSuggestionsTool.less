@@ -1,4 +1,5 @@
 @import 'mediawiki.skin.variables.less';
+@import 'mediawiki.mixins.less';
 
 /* Add lightbulb rays when active (don't attempt in Monobook/Apex where icon placement is different). */
 body:not( .skin-monobook ) .oo-ui-tool-name-editCheckSuggestions {
@@ -32,14 +33,21 @@ body:not( .skin-monobook ) .oo-ui-tool-name-editCheckSuggestions {
 		min-width: 11px;
 		left: 12px;
 		bottom: 1px;
-		border: 1px solid @border-color-inverted;
+		border: 1px solid @border-color-inverted-fixed;
 		border-radius: @border-radius-base;
 		background-color: @background-color-progressive;
-		color: @color-inverted;
+		color: @color-inverted-fixed;
 		font-size: @font-size-x-small;
 		font-weight: bold;
 		transition-property: background-color, border-color, color;
 		transition-duration: @transition-duration-base;
+
+		// OOUI buttons get inverted in dark mode, so undo that as this badge
+		// is defined using dark mode compatible tokens.
+		/* stylelint-disable-next-line wikimedia/no-darkmode-override */
+		.darkmode-override( {
+			filter: invert( 1 ) hue-rotate( 180deg );
+		} );
 	}
 
 	&.oo-ui-tool-active > .oo-ui-tool-link > .oo-ui-iconElement-icon::after {
