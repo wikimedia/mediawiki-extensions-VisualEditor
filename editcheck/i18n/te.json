@@ -32,7 +32,6 @@
 	"editcheck-copyvio-keep-other": "పైన పేర్కొన్న వాటిలో ఏదీ వర్తించదు",
 	"editcheck-copyvio-keep-notify": "అతికించిన పాఠ్యాన్ని ఎందుకు ఉంచాలో కారణాన్ని చెప్పినందుకు ధన్యవాదాలు!",
 	"editcheck-tone-description": "స్వరంలో సమతుల్యత లేదని భావించి, ఇతర వాడుకరులు ఇలాంటి భాషను మారుస్తూ ఉంటారు. [{{int:editcheck-tone-descriptionlink}} మరింత తెలుసుకోండి]",
-	"editcheck-tone-footer": "[{{int:editcheck-tone-footerlink}} BERT మోడల్] ఉపయోగించి గుర్తించబడింది.",
 	"editcheck-tone-reject-other": "ఇతర",
 	"editcheck-yearlink-title": "సంవత్సరం లింకును సరిచేయండి",
 	"editcheck-yearlink-description": "ఈ లింకు, పాఠ్యంలో చూపిన సంవత్సరానికి కాకుండా వేరే సంవత్సరానికి వెళ్తోంది. చూపించిన సంవత్సరం, లింకు ఇచ్చిన సంవత్సరం రెండూ ఒకటే ఉండేలా మార్చి, వ్యాసంలో ఖచ్చితత్వాన్ని మెరుగు పరచడానికి తోడ్పడండి.",

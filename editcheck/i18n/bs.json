@@ -45,7 +45,6 @@
 	"editcheck-textmatch-replace": "Zamijeni \"$1\" sa \"$2\"?",
 	"editcheck-tone-title": "Prepravi ton?",
 	"editcheck-tone-description": "Drugi korisnici često mijenjaju ovakvu vrstu formulacije zbog neuravnoteženog tona. [{{int:editcheck-tone-descriptionlink}} Detaljnije]",
-	"editcheck-tone-footer": "Utvrđeno pomoću [{{int:editcheck-tone-footerlink}} modela BERT]",
 	"editcheck-tone-title-acted": "Prepravljanje tona",
 	"editcheck-tone-description-acted": "Obratite pažnju na izraze koji su laskavi, omalovažavajući, nejasni, kliširani ili koji podržavaju samo jedno gledište na temu.",
 	"editcheck-tone-reject-appropriate": "Ton je odgovarajući",

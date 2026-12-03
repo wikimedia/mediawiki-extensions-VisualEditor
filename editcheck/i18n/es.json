@@ -70,7 +70,6 @@
 	"editcheck-textmatch-replace": "¿Reemplazar \"$1\" por \"$2\"?",
 	"editcheck-tone-title": "¿Revisar el tono?",
 	"editcheck-tone-description": "Otras personas usuarias suelen revisar este tipo de redacción, alegando que el tono es desequilibrado. [{{int:editcheck-tone-descriptionlink}} Más información]",
-	"editcheck-tone-footer": "Identificado mediante un [{{int:editcheck-tone-footerlink}} modelo BERT].",
 	"editcheck-tone-title-acted": "Revisión del tono",
 	"editcheck-tone-description-acted": "Busca expresiones que sean halagadoras, despectivas, vagas, clichés o que respalden un punto de vista concreto.",
 	"editcheck-tone-reject-appropriate": "El tono es inapropiado",

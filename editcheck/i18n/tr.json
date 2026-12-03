@@ -50,7 +50,6 @@
 	"editcheck-textmatch-replace": "\"$1\" metnini \"$2\" ile değiştir?",
 	"editcheck-tone-title": "Tonu Gözden Geçir?",
 	"editcheck-tone-description": "Diğer kullanıcılar bu tür ifadeleri sık sık gözden geçirip tonun dengesiz olduğunu söylüyorlar. [{{int:editcheck-tone-descriptionlink}} Daha fazlasını öğrenin]",
-	"editcheck-tone-footer": "Bir [{{int:editcheck-tone-footerlink}} BERT modeli] kullanılarak tanımlandı",
 	"editcheck-tone-title-acted": "Ton Gözden Geçiriliyor",
 	"editcheck-tone-description-acted": "Övgü dolu, aşağılayıcı, belirsiz, klişe ya da belirli bir bakış açısını destekleyen ifadelere dikkat edin.",
 	"editcheck-tone-reject-appropriate": "Ton uygun",

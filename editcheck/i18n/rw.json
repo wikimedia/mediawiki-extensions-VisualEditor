@@ -40,7 +40,6 @@
 	"editcheck-dialog-addref-reject-uncertain": "Sinzi neza iriburiro nakongeraho",
 	"editcheck-dialog-addref-reject-other": "ibindi",
 	"editcheck-dialog-addref-title": "Ongera isoko",
-	"editcheck-citationneeded-footer": "Byavuzwe n'umwanditsi",
 	"editcheck-dialog-title": "Mbere yo gusakaza",
 	"editcheck-copyvio-title": "Ibikubiye mu byashyizwemo",
 	"editcheck-copyvio-description": "Nyamuneka irinde gukoporora inyandiko zivuye ahandi, nubwo zaba zasubiwemo cyangwa zavuzwe. Ibi bishobora gufatwa nk'ihohoterwa ry'uburenganzira bw'umwanditsi cyangwa kwiba inyandiko z'abandi bantu] kandi bishobora gutuma ibikubiye mu nyandiko yawe bikurwaho cyangwa konti yawe igafungwa.",
@@ -76,7 +75,6 @@
 	"editcheck-sourceveri-quote-label": "Inkomoko igira iti:",
 	"editcheck-sourceveri-go-to-source": "Jya ku ifatizo:",
 	"editcheck-sourceveri-model-comments": "Ibitekerezo ku cyitegererezo:",
-	"editcheck-sourceveri-footer": "Iki ni igitekerezo cyakozwe n'imashini cyagaragajwe na [{{int:editcheck-sourceveri-footerlink}} AI Source Verifier].",
 	"editcheck-sourceveri-reject-other": "Ibindi",
 	"editcheck-yearlink-title": "Sana indangamakuru y'umwaka",
 	"editcheck-yearlink-action-use": "Koresha $1",
@@ -107,5 +105,6 @@
 	"editcheck-specialeditchecks-col-appearance": "Imiterere",
 	"editcheck-specialeditchecks-config-summary": "igena miterere",
 	"editcheck-suggestionfeedback-label-report": "Tanga raporo y'ikibazo",
+	"editcheck-attribution-human": "Byavuzwe n'umwanditsi",
 	"communityconfiguration-editcheck-title": "Igenzura ry'amakuru"
 }

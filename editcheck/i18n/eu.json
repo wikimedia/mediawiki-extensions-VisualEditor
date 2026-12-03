@@ -32,7 +32,6 @@
 	"editcheck-copyvio-keep-notify": "Eskerrik asko itsatsitako testua mantentzeko arrazoia partekatzeagatik!",
 	"editcheck-tone-title": "Tonua berrikusi?",
 	"editcheck-tone-description": "Beste editore batzuek maiz begiratzen dute erabilitako hitz hauetako batzuk, eta esango dute tonua ez dela neutrala. [{{int:editcheck-tone-descriptionlink}} Gehiago ikasi]",
-	"editcheck-tone-footer": "[{{int:editcheck-tone-footerlink}} BERT eredua] erabiliz identifikatua",
 	"editcheck-tone-title-acted": "Tonua Berrikusten",
 	"editcheck-tone-description-acted": "Bilatu lausengarriak, gutxiesgarriak, lausoak, klixeak edo ikuspuntu jakin bat babesten duten adierazpenak.",
 	"editcheck-tone-reject-appropriate": "Tonua egokia da",
