@@ -5,16 +5,18 @@
  * @license The MIT License (MIT); see LICENSE.txt
  */
 
+@import 'mediawiki.skin.variables.less';
+
 .ve-init-mw-progressBarWidget {
-	background-color: #fff;
+	background-color: @background-color-base;
 	box-sizing: border-box;
 	height: 0.875em;
-	border: 1px solid #36c;
-	border-radius: 0.875em;
-	box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.15 );
+	border: @border-progressive;
+	border-radius: @border-radius-pill;
+	box-shadow: @box-shadow-drop-medium;
 
 	&-bar {
-		background-color: #36c;
+		background-color: @background-color-progressive;
 		height: 0.875em;
 	}
 }
