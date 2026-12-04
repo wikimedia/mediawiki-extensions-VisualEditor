@@ -38,12 +38,17 @@ QUnit.module( 've.init.mw.ArticleCopyHandler', ve.test.utils.newMwEnvironment( {
 	 *
 	 * @param {Range} range
 	 * @param {boolean} [defaultPrevented=false] The event was already cancelled
+	 * @param {boolean} [backward=false] Put the anchor at the end of the range
 	 * @return {Object} Event, with the clipboard contents in `data`
 	 */
-	function copy( range, defaultPrevented = false ) {
+	function copy( range, defaultPrevented = false, backward = false ) {
 		const selection = document.getSelection();
 		selection.removeAllRanges();
-		selection.addRange( range );
+		if ( backward ) {
+			selection.setBaseAndExtent( range.endContainer, range.endOffset, range.startContainer, range.startOffset );
+		} else {
+			selection.addRange( range );
+		}
 		const e = {
 			data: {},
 			defaultPrevented,
@@ -185,6 +190,72 @@ QUnit.module( 've.init.mw.ArticleCopyHandler', ve.test.utils.newMwEnvironment( {
 			);
 			done();
 		} );
+	} );
+
+	QUnit.test( 'Metadata marker with a backward selection', function ( assert ) {
+		const done = assert.async();
+		const p = this.$root.find( 'p' )[ 0 ];
+		const text = p.firstChild;
+		const range = document.createRange();
+		range.setStart( text, 2 );
+		range.setEnd( text, 5 );
+
+		copy( range, false, true );
+
+		const selection = document.getSelection();
+
+		assert.strictEqual( selection.toString(), 'for', 'selected text is the same' );
+		assert.strictEqual( selection.focusNode, text, 'focus stays at the start' );
+		setTimeout( () => {
+			assert.deepEqual(
+				[ selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset ],
+				[ p.firstChild, 5, p.firstChild, 2 ],
+				'selection restored with the same direction'
+			);
+			done();
+		} );
+	} );
+
+	QUnit.test( 'Metadata marker when the selection points are not updated (T447078)', function ( assert ) {
+		const done = assert.async();
+		const p = this.$root.find( 'p' )[ 0 ];
+		const html = p.innerHTML;
+		const text = p.firstChild;
+		const range = document.createRange();
+		range.setStart( text, 2 );
+		range.setEnd( text, 5 );
+		const selection = document.getSelection();
+		// Safari keeps the focus in the text node after it is split, with an offset past its end
+		// Firefox does not let the test redefine these on the instance, so stub the prototype
+		const focusNodeStub = this.sandbox.stub( Selection.prototype, 'focusNode' ).get( () => text );
+		const focusOffsetStub = this.sandbox.stub( Selection.prototype, 'focusOffset' ).get( () => 5 );
+
+		try {
+			copy( range );
+		} finally {
+			focusNodeStub.restore();
+			focusOffsetStub.restore();
+		}
+
+		assert.strictEqual( selection.toString(), 'for', 'selected text is the same' );
+		setTimeout( () => {
+			assert.strictEqual( p.innerHTML, html, 'marker removed after the copy' );
+			assert.strictEqual( selection.toString(), 'for', 'selection restored' );
+			done();
+		} );
+	} );
+
+	QUnit.test( 'Inserted nodes are removed if setting the selection fails', function ( assert ) {
+		const p = this.$root.find( 'p' )[ 0 ];
+		const html = p.innerHTML;
+		const range = document.createRange();
+		range.setStart( p.firstChild, 2 );
+		range.setEnd( p.firstChild, 5 );
+		const selection = document.getSelection();
+		this.sandbox.stub( selection, 'setBaseAndExtent' ).throws( new Error( 'Test error' ) );
+
+		assert.throws( () => copy( range ), /Test error/, 'error is thrown' );
+		assert.strictEqual( p.innerHTML, html, 'marker removed' );
 	} );
 
 	QUnit.test( 'Metadata marker on a legacy parser view', function ( assert ) {
