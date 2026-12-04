@@ -8,6 +8,7 @@
 	"editcheck-config-save-language-subpage": "A configuración da verificación de edicións non pode ter subpáxinas de lingua. Edita «[[MediaWiki:Editcheck-config.json]]» no seu lugar.",
 	"editcheck-toolbar-suggestions-title": "Activar ou desactivar as suxestións",
 	"editcheck-read-suggestions": "Suxestións",
+	"editcheck-toolbar-suggestions-count": "{{PLURAL:$1|$1|100=+{{formatnum:99}}}}",
 	"editcheck-suggestions-turned-on": "Suxestións activadas",
 	"editcheck-suggestions-turned-off": "Suxestións desactivadas",
 	"editcheck-suggestions-none": "Non hai suxestións dispoñibles",

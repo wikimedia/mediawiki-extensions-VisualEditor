@@ -141,6 +141,8 @@
 	"editcheck-suggestionfeedback-label-configuration": "Ehdotusten asetukset",
 	"editcheck-experimental-subheading-suggestion": "Kokeelliset ehdotukset testaamista varten",
 	"editcheck-experimental-subheading-check": "Kokeelliset muokkaustarkistimet testaamista varten",
+	"editcheck-attribution-ai": "Tunnistettu koneoppimismallilla",
+	"editcheck-attribution-ai-link": "Tunnistettu [$1 koneoppimismallilla]",
 	"editcheck-attribution-human": "Muokkaajan ilmoittama",
 	"editcheck-overflowmenu-label": "Lisää valintoja",
 	"editcheck-suggestionfeedback-label-experimental": "Muut kokeelliset ehdotukset",
