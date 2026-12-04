@@ -150,34 +150,59 @@
 	}
 
 	/**
+	 * Check if the anchor of a selection is after its focus
+	 *
+	 * @private
+	 * @param {Selection} selection
+	 * @return {boolean}
+	 */
+	function isBackward( selection ) {
+		const anchorRange = document.createRange();
+		anchorRange.setStart( selection.anchorNode, selection.anchorOffset );
+		return anchorRange.comparePoint( selection.focusNode, selection.focusOffset ) === -1;
+	}
+
+	/**
+	 * Set the selection to a range
+	 *
+	 * @private
+	 * @param {Selection} selection
+	 * @param {Range} range
+	 * @param {boolean} backward Put the anchor at the end of the range
+	 */
+	function selectRange( selection, range, backward ) {
+		if ( backward ) {
+			selection.setBaseAndExtent( range.endContainer, range.endOffset, range.startContainer, range.startOffset );
+		} else {
+			selection.setBaseAndExtent( range.startContainer, range.startOffset, range.endContainer, range.endOffset );
+		}
+	}
+
+	/**
 	 * Remove a metadata marker, and merge the text node that its insertion split
 	 *
 	 * @private
 	 * @param {HTMLElement} marker
 	 * @param {Text|null} splitNode
+	 * @param {Range} range Range of the selection, which this function updates
 	 */
-	function removeMarker( marker, splitNode ) {
+	function removeMarker( marker, splitNode, range ) {
 		const next = marker.nextSibling;
 		marker.remove();
 		if ( !splitNode || !next || next.nodeType !== Node.TEXT_NODE || splitNode.nextSibling !== next ) {
 			return;
 		}
-		const selection = document.getSelection();
-		const points = selection && selection.rangeCount && (
-			selection.anchorNode === next || selection.focusNode === next
-		) ? [ selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset ] : null;
+		const startOffset = range.startContainer === next ? range.startOffset : null;
+		const endOffset = range.endContainer === next ? range.endOffset : null;
 		const offset = splitNode.length;
 		splitNode.appendData( next.data );
-		// This moves selection points in `next` out of the text, so restore them below
+		// This moves range points in `next` out of the text, so restore them below
 		next.remove();
-		if ( points ) {
-			for ( let i = 0; i < 4; i += 2 ) {
-				if ( points[ i ] === next ) {
-					points[ i ] = splitNode;
-					points[ i + 1 ] += offset;
-				}
-			}
-			selection.setBaseAndExtent( ...points );
+		if ( startOffset !== null ) {
+			range.setStart( splitNode, offset + startOffset );
+		}
+		if ( endOffset !== null ) {
+			range.setEnd( splitNode, offset + endOffset );
 		}
 	}
 
@@ -187,7 +212,7 @@
 	 * Paste handlers read it from the data-mw-clipboard attribute.
 	 *
 	 * @private
-	 * @param {Range} range
+	 * @param {Range} range Range of the selection, which this function updates
 	 * @return {Function|null} Function that removes the marker, or null if no marker was added
 	 */
 	function insertMarker( range ) {
@@ -208,7 +233,7 @@
 		} else {
 			textNode.parentNode.insertBefore( marker, textNode );
 		}
-		return () => removeMarker( marker, splitNode );
+		return () => removeMarker( marker, splitNode, range );
 	}
 
 	/**
@@ -231,40 +256,53 @@
 		) {
 			return;
 		}
-		const range = selection.getRangeAt( 0 );
+		// Safari does not update the selection points correctly when the DOM changes (T447078).
+		// A separate Range gets the correct updates in all browsers, so use it to set the selection again.
+		const range = selection.getRangeAt( 0 ).cloneRange();
+		const backward = isBackward( selection );
 
 		const spans = [];
-		// Only Parsoid read views have data-mw to keep
-		if ( mw.config.get( 'wgParsoidHtmlVersion' ) ) {
-			for ( const head of document.querySelectorAll( headSelector ) ) {
-				if ( groupIntersects( head, range ) ) {
-					const span = makeSpan( head );
-					// Insert, do not replace: a <style> head styles every instance of the template
-					head.parentNode.insertBefore( span, head );
-					spans.push( span );
-				}
-			}
-		}
-
-		let container = range.commonAncestorContainer;
-		if ( container.nodeType !== Node.ELEMENT_NODE ) {
-			container = container.parentNode;
-		}
-		const removeMarkerFn = container && container.closest( '.mw-parser-output' ) ?
-			insertMarker( range ) : null;
-
-		if ( !spans.length && !removeMarkerFn ) {
-			return;
-		}
-		// Chrome loses the selected text if a node is inserted at a selection boundary.
-		// Setting the selection again fixes this.
-		selection.setBaseAndExtent( selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset );
+		let removeMarkerFn = null;
 		const cleanup = () => {
 			spans.forEach( ( span ) => span.remove() );
 			if ( removeMarkerFn ) {
 				removeMarkerFn();
 			}
+			selectRange( selection, range, backward );
 		};
+
+		try {
+			// Only Parsoid read views have data-mw to keep
+			if ( mw.config.get( 'wgParsoidHtmlVersion' ) ) {
+				for ( const head of document.querySelectorAll( headSelector ) ) {
+					if ( groupIntersects( head, range ) ) {
+						const span = makeSpan( head );
+						// Insert, do not replace: a <style> head styles every instance of the template
+						head.parentNode.insertBefore( span, head );
+						spans.push( span );
+					}
+				}
+			}
+
+			let container = range.commonAncestorContainer;
+			if ( container.nodeType !== Node.ELEMENT_NODE ) {
+				container = container.parentNode;
+			}
+			if ( container && container.closest( '.mw-parser-output' ) ) {
+				removeMarkerFn = insertMarker( range );
+			}
+
+			if ( !spans.length && !removeMarkerFn ) {
+				return;
+			}
+			// Chrome loses the selected text if a node is inserted at a selection boundary.
+			// Setting the selection again fixes this.
+			selectRange( selection, range, backward );
+		} catch ( err ) {
+			// Do not leave the inserted nodes in the page
+			cleanup();
+			throw err;
+		}
 
 		// Nodes come in document order, so only the first span can be at the start
 		if ( spans.length && startsAt( range, spans[ 0 ] ) ) {
