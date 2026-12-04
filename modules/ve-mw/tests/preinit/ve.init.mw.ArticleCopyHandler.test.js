@@ -283,7 +283,7 @@ QUnit.module( 've.init.mw.ArticleCopyHandler', ve.test.utils.newMwEnvironment( {
 
 	QUnit.test( 'Metadata marker skips text that the browser does not copy', function ( assert ) {
 		this.$root.html(
-			'<p><span style="user-select:none">Unselectable</span><span style="display:none">Hidden</span>' +
+			'<p><span style="-webkit-user-select:none;user-select:none">Unselectable</span><span style="display:none">Hidden</span>' +
 			'<span style="visibility:hidden">Invisible</span><b>Visible</b></p>'
 		);
 		const p = this.$root.find( 'p' )[ 0 ];
