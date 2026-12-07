@@ -206,6 +206,11 @@ class SpecialEditChecks extends SpecialPage {
 				continue;
 			}
 
+			// System checks have no config and are not shown to users as checks
+			if ( $this->parser->extractStaticValue( $src, 'isSystemCheck' ) === true ) {
+				continue;
+			}
+
 			$checks[] = [
 				'file' => $file,
 				'name' => $name,
