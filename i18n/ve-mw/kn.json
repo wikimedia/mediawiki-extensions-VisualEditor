@@ -10,7 +10,8 @@
 			"Vikassy",
 			"Yogesh",
 			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ",
-			"Anzx"
+			"Anzx",
+			"Srf123"
 		]
 	},
 	"tooltip-ca-ve-edit": "ಈ ಪುಟವನ್ನು ಬದಲಾಯಿಸಿ",
@@ -106,6 +107,7 @@
 	"visualeditor-dialog-transclusion-required-parameter-dialog-cancel": "ಹಿಂದೆ ಹೋಗಿ",
 	"visualeditor-dialog-transclusion-required-parameter-dialog-ok": "ಏನೇ ಇರಲಿ ಮುಂದೆ ಸಾಗಿ",
 	"visualeditor-dialog-transclusion-required-parameter-dialog-title": "ಬೇಕಿದೆ {{PLURAL:$1|parameter|parameters}} ಕಾಣುತ್ತಿಲ್ಲ",
+	"visualeditor-dialog-transclusion-title-insert-template": "ಟೆಂಪ್ಲೇಟನ್ನು ಸೇರಿಸಿ",
 	"visualeditor-dialogbutton-media-tooltip": "ಚಿತ್ರ ಮತ್ತು ಮಾಧ್ಯಮಗಳು",
 	"visualeditor-dialogbutton-template-tooltip": "ಸಿದ್ಧವಿನ್ಯಾಸ",
 	"visualeditor-editnotices-tooltip": "ಸೂಚನೆಗಳನ್ನು ಸಂಪಾದಿಸು",

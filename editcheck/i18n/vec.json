@@ -1,0 +1,25 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"editcheck-dialog-action-no": "Nò",
+	"editcheck-dialog-action-yes": "Sì",
+	"editcheck-dialog-addref-description": "Juta i łetori a capir da ndove che vien ste informasion xontando na sitasion.",
+	"editcheck-dialog-addref-reject-question": "Parché no te si drio xontar na sitasion?",
+	"editcheck-dialog-addref-reject-irrelevant": "No credo che łe sitasion łe sia pertinenti al canbiamento che so drio far",
+	"editcheck-dialog-addref-reject-common-knowledge": "Łe informasion che so drio xontar łe xe conosùe da tuti",
+	"editcheck-dialog-addref-reject-uncertain": "No so cuałe sitasion xontar",
+	"editcheck-dialog-addref-reject-other": "Altro",
+	"editcheck-dialog-addref-title": "Xonta na sitasion",
+	"editcheck-dialog-title": "Prima de publegar",
+	"tag-editcheck-reference-decline-common-knowledge": "Controło dei canbiamenti (referense) refudà (conosensa comuna)",
+	"tag-editcheck-reference-decline-common-knowledge-description": "Ła referensa sujerìa da EditCheck ła xe stada refudada parché considerada conosensa comuna",
+	"tag-editcheck-reference-decline-irrelevant": "Controło dei canbiamenti (referense) refudà (mìa pertinente)",
+	"tag-editcheck-reference-decline-irrelevant-description": "Ła referensa sujerìa da EditCheck ła xe stada refudada parché mìa pertinente",
+	"tag-editcheck-reference-decline-other": "Controło dei canbiamenti (referense) refudà (altro)",
+	"tag-editcheck-reference-decline-other-description": "Ła referensa sujerìa da EditCheck ła xe stada refudada par un motivo mìa ełencà",
+	"tag-editcheck-reference-decline-uncertain": "Controło dei canbiamenti (referense) refudà (insertésa)",
+	"tag-editcheck-reference-decline-uncertain-description": "Ła referensa sujerìa da EditCheck ła xe stada refudada par insertésa"
+}
