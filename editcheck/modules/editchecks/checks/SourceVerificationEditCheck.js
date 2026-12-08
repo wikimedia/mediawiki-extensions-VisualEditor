@@ -113,6 +113,35 @@ mw.editcheck.SourceVerificationEditCheck.static.fetchSuggestions = function ( su
 	return this.cachedPromises.get( surfaceModel );
 };
 
+mw.editcheck.SourceVerificationEditCheck.static.dismissedStorageKeyPrefix = 'editcheck-sourceveri-dismissed-suggestion-';
+
+mw.editcheck.SourceVerificationEditCheck.static.dismissedStorageExpiry = 30 * 86400;
+
+mw.editcheck.SourceVerificationEditCheck.static.dismissedIdsCache = new Map();
+
+/**
+ * Check if a suggestion was dismissed in an earlier session and cache the result
+ *
+ * @param {string} id
+ * @return {boolean}
+ */
+mw.editcheck.SourceVerificationEditCheck.static.isPersistentlyDismissed = function ( id ) {
+	if ( !this.dismissedIdsCache.has( id ) ) {
+		this.dismissedIdsCache.set( id, !!mw.storage.get( this.dismissedStorageKeyPrefix + id ) );
+	}
+	return this.dismissedIdsCache.get( id );
+};
+
+/**
+ * Record in local storage that a suggestion was dismissed
+ *
+ * @param {string} id
+ */
+mw.editcheck.SourceVerificationEditCheck.static.persistDismissal = function ( id ) {
+	mw.storage.set( this.dismissedStorageKeyPrefix + id, '1', this.dismissedStorageExpiry );
+	this.dismissedIdsCache.set( id, true );
+};
+
 /**
  * Send VEFU events if suggestion could not be applied
  *
@@ -125,33 +154,6 @@ mw.editcheck.SourceVerificationEditCheck.static.fetchSuggestions = function ( su
  * @param {boolean} suggestion.tracked
  * @param {string} reason
  */
-mw.editcheck.SourceVerificationEditCheck.static.dismissedStorageKey = 'editcheck-sourceveri-dismissed-suggestions';
-
-/**
- * Check if suggestion was dismissed in an earlier session
- *
- * @param {string} id
- * @return {boolean}
- */
-mw.editcheck.SourceVerificationEditCheck.static.isPersistentlyDismissed = function ( id ) {
-	const ids = mw.storage.getObject( this.dismissedStorageKey );
-	return Array.isArray( ids ) && ids.includes( id );
-};
-
-/**
- * Record in local storage that a suggestion was dismissed
- *
- * @param {string} id
- */
-mw.editcheck.SourceVerificationEditCheck.static.persistDismissal = function ( id ) {
-	const ids = mw.storage.getObject( this.dismissedStorageKey );
-	const dismissedIds = Array.isArray( ids ) ? ids : [];
-	if ( !dismissedIds.includes( id ) ) {
-		dismissedIds.push( id );
-		mw.storage.setObject( this.dismissedStorageKey, dismissedIds );
-	}
-};
-
 mw.editcheck.SourceVerificationEditCheck.static.logSuggestionNotApplied = function ( suggestion, reason ) {
 	if ( suggestion.tracked ) {
 		return;
@@ -445,7 +447,7 @@ mw.editcheck.SourceVerificationEditCheck.prototype.act = function ( choice, acti
 						}
 						/* eslint-enable camelcase */
 					)
-				} );
+				} ).catch( () => {} );
 			}
 			return ve.createDeferred().resolve( { action: choice, reason } ).promise();
 		} );
