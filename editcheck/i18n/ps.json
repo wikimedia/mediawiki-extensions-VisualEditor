@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"باران",
 			"شاه زمان پټان"
 		]
 	},
@@ -92,7 +93,7 @@
 	"editcheck-action-remove-link": "تړونی لرې‌کول",
 	"editcheck-action-dismiss": "تړل",
 	"editcheck-suggestedlink-title": "تړونی ورگډول",
-	"editcheck-suggestedlink-description": "دا ليک بلې ليکنې سره تړونی نه‌لري. د دې لپاره چې لوستونکي د سکالو په اړه نور مالومات زده کړي [{{int:editcheck-suggestedlink-descriptionlink}} ته تړونی ورگډ کړئ].",
+	"editcheck-suggestedlink-description": "دا ليک بلې ليکنې سره تړونی نه‌لري. د دې لپاره چې لوستونکي د سکالو په اړه نور مالومات زده کړي [{{int:editcheck-suggestedlink-descriptionlink}} ته تړونی ورگډ کړئ]. له ورگډولو دمخه يې بياکتنه وکړئ.",
 	"editcheck-suggestedlink-prompt": "\"$1\" نه [[$2]] تړونی ورکړي؟",
 	"editcheck-suggestedlink-action-add-link": "تړونی ورگډول",
 	"editcheck-action-add-caption": "نيونگ ورگډول",

@@ -98,7 +98,7 @@
 	"editcheck-action-remove-link": "Koppeling verwijderen",
 	"editcheck-action-dismiss": "Sluiten",
 	"editcheck-suggestedlink-title": "Koppeling toevoegen",
-	"editcheck-suggestedlink-description": "Deze tekst verwijst niet naar een andere pagina. Voeg een koppeling toe zodat [{{int:editcheck-suggestedlink-descriptionlink}} lezers meer over dit onderwerp te weten kunnen komen].",
+	"editcheck-suggestedlink-description": "Deze tekst bevat geen koppeling naar een ander artikel. Voeg een koppeling toe zodat [{{int:editcheck-suggestedlink-descriptionlink}} lezers meer over dit onderwerp te weten kunnen komen]. Controleer voordat u toevoegt.",
 	"editcheck-suggestedlink-prompt": "\"$1\" koppelen aan [[$2]]?",
 	"editcheck-suggestedlink-action-add-link": "Koppeling toevoegen",
 	"editcheck-action-add-caption": "Bijschrift toevoegen",

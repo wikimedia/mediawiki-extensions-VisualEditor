@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"Afrib",
 			"Antimuonium",
 			"Danÿa",
 			"Derugon",
@@ -27,6 +28,7 @@
 	"editchecks": "Vérifications de modifications",
 	"editcheck-config-save-language-subpage": "La configuration de la vérification des modifications ne peut pas contenir de sous-pages de langue. Modifiez plutôt le fichier [[MediaWiki:Editcheck-config.json]].",
 	"editcheck-toolbar-suggestions-title": "Afficher/masquer les suggestions",
+	"editcheck-read-suggestions": "Suggestions",
 	"editcheck-suggestions-turned-on": "Suggestions activées",
 	"editcheck-suggestions-turned-off": "Suggestions désactivées",
 	"editcheck-suggestions-none": "Aucune suggestion disponible",
@@ -110,7 +112,7 @@
 	"editcheck-action-remove-link": "Retirer le lien",
 	"editcheck-action-dismiss": "Ne rien faire",
 	"editcheck-suggestedlink-title": "Ajouter un lien",
-	"editcheck-suggestedlink-description": "Ce texte ne renvoie pas à un autre article. Ajoutez un lien pour [{{int:editcheck-suggestedlink-descriptionlink}} aider les lecteurs à en savoir plus sur ce sujet].",
+	"editcheck-suggestedlink-description": "Ce texte ne renvoie pas à un autre article. Ajoutez un lien pour [{{int:editcheck-suggestedlink-descriptionlink}} aider les lecteurs à en savoir] plus sur ce sujet. Veuillez vérifier avant d'ajouter.",
 	"editcheck-suggestedlink-prompt": "Lier « $1 » à [[$2]] ?",
 	"editcheck-suggestedlink-action-add-link": "Ajouter un lien",
 	"editcheck-action-add-caption": "Ajouter une légende",
@@ -161,7 +163,10 @@
 	"editcheck-suggestionfeedback-label-configuration": "Suggestion de configuration",
 	"editcheck-experimental-subheading-suggestion": "Suggestion expérimentale pour les tests",
 	"editcheck-experimental-subheading-check": "Vérification d'édition expérimentale pour les tests",
+	"editcheck-attribution-ai": "Identifié par un modèle d'apprentissage automatique",
+	"editcheck-attribution-ai-link": "Identifié par un [$1 modèle d'apprentissage automatique]",
 	"editcheck-attribution-human": "Signalé par un contributeur",
+	"editcheck-overflowmenu-label": "Plus d’options",
 	"editcheck-suggestionfeedback-label-experimental": "Afficher les suggestions expérimentales",
 	"tag-editcheck-reference-decline-common-knowledge": "Vérification de modification (références) refusée (savoir commun)",
 	"tag-editcheck-reference-decline-common-knowledge-description": "La référence EditCheck a été refusée comme étant un savoir commun",
