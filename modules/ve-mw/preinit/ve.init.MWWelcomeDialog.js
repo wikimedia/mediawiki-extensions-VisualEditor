@@ -74,7 +74,33 @@ mw.libs.ve.WelcomeDialog.prototype.getSetupProcess = function ( data ) {
 			this.editor = data.editor;
 
 			this.actions.setMode( this.switchable ? this.editor : 'noswitch' );
+			this.trackFeatureUse( 'show' );
 		} );
+};
+
+/**
+ * @inheritdoc
+ */
+mw.libs.ve.WelcomeDialog.prototype.getTeardownProcess = function ( data ) {
+	return mw.libs.ve.WelcomeDialog.super.prototype.getTeardownProcess.call( this, data )
+		.first( () => {
+			this.trackFeatureUse( 'dialog-' + ( data && data.action || 'abort' ) );
+		} );
+};
+
+/**
+ * Log a VisualEditorFeatureUse event.
+ *
+ * Use mw.track, not ve.track: this dialog also opens in WikiEditor, where VE is not loaded.
+ * The editor_interface comes from the editing session.
+ *
+ * @param {string} action
+ */
+mw.libs.ve.WelcomeDialog.prototype.trackFeatureUse = function ( action ) {
+	mw.track( 'visualEditorFeatureUse', {
+		feature: this.constructor.static.name,
+		action
+	} );
 };
 
 /**
