@@ -88,7 +88,7 @@ mw.editcheck.SourceVerificationEditCheck.static.fetchSuggestions = function ( su
 					if ( !result.target ) {
 						return;
 					}
-					const ranges = documentModel.findText( result.target, { caseSensitiveString: true } );
+					const ranges = documentModel.findText( result.target, { caseSensitiveString: false } );
 					const range = ranges[ 0 ];
 					if ( !range ) {
 						ve.track( 'activity.editCheck-' + this.name, {
@@ -184,7 +184,8 @@ mw.editcheck.SourceVerificationEditCheck.prototype.onBranchNodeChange = function
 		}
 		if (
 			range.isCollapsed() || // deleted fragment
-			fragment.getText( '\uFFFC' ) !== suggestion.target // modified text might no longer apply
+			// modified text might no longer apply
+			!this.doesRangeContentMatch( documentModel, range, suggestion.target, false )
 		) {
 			this.constructor.static.logSuggestionNotApplied( suggestion, 'targetnotfound' );
 			return null;

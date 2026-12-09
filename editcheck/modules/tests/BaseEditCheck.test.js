@@ -333,6 +333,74 @@ QUnit.test( 'isRangeInValidSection', ( assert ) => {
 	} );
 } );
 
+QUnit.test( 'doesRangeContentMatch', ( assert ) => {
+	const docData = [
+		{ type: 'paragraph' }, ...'Foo bar', { type: '/paragraph' },
+		{ type: 'paragraph' }, ...'Foo\u00A0bar', { type: '/paragraph' },
+		{ type: 'internalList' }, { type: '/internalList' }
+	];
+
+	const cases = [
+		{
+			name: 'Matching text',
+			range: new ve.Range( 1, 4 ),
+			text: 'Foo',
+			expected: true
+		},
+		{
+			name: 'Non-matching text',
+			range: new ve.Range( 1, 4 ),
+			text: 'Bar',
+			expected: false
+		},
+		{
+			name: 'Case-sensitive comparison fails on mismatched case',
+			range: new ve.Range( 1, 4 ),
+			text: 'foo',
+			caseSensitiveString: true,
+			expected: false
+		},
+		{
+			name: 'Case-insensitive comparison succeeds on mismatched case',
+			range: new ve.Range( 1, 4 ),
+			text: 'foo',
+			caseSensitiveString: false,
+			expected: true
+		},
+		{
+			name: 'Text found within the range does not fill it exactly',
+			range: new ve.Range( 1, 8 ),
+			text: 'Foo',
+			expected: false
+		},
+		{
+			name: 'Case-sensitive comparison fails on mismatched nbsp vs space',
+			range: new ve.Range( 10, 17 ),
+			text: 'Foo bar',
+			caseSensitiveString: true,
+			expected: false
+		},
+		{
+			name: 'Case-insensitive comparison succeeds on mismatched nbsp vs space',
+			range: new ve.Range( 10, 17 ),
+			text: 'Foo bar',
+			caseSensitiveString: false,
+			expected: true
+		}
+	];
+
+	const doc = ve.dm.example.createExampleDocumentFromData( docData );
+	const check = new mw.editcheck.BaseEditCheck( {}, {}, false );
+
+	cases.forEach( ( caseItem ) => {
+		assert.strictEqual(
+			check.doesRangeContentMatch( doc, caseItem.range, caseItem.text, caseItem.caseSensitiveString ),
+			caseItem.expected,
+			caseItem.name
+		);
+	} );
+} );
+
 QUnit.test( 'isOffsetQuoted', ( assert ) => {
 	const mixedQuotedText = [
 		//  1 - unquoted text

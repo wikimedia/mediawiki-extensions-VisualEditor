@@ -117,7 +117,8 @@ mw.editcheck.SuggestedLinkEditCheck.prototype.onDocumentChange = function ( surf
 			if (
 				link.score >= this.config.predictionThreshold &&
 				!range.isCollapsed() && // deleted fragment
-				link.fragment.getText() === link.link_text && // modified text might no longer apply
+				// modified text might no longer apply
+				this.doesRangeContentMatch( documentModel, range, link.link_text ) &&
 				!this.isDismissedRange( range ) &&
 				!this.getLinkFromFragment( link.fragment ) &&
 				modified.some( ( modifiedRange ) => modifiedRange.touchesRange( range ) )

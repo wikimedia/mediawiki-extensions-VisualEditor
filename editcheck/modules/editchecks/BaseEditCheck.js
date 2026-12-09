@@ -791,6 +791,28 @@ mw.editcheck.BaseEditCheck.prototype.isRangeValid = function ( range, documentMo
 };
 
 /**
+ * Check if a range's content matches the expected text
+ *
+ * Uses #findText instead of ve.dm.SurfaceFragment#getText, which is helpful
+ * when the range being checked here was itself originally found with #findText.
+ * It keeps the comparison consistent with how the range was identified in the
+ * first place, whereas #getText applies case sensitivity and Unicode normalization
+ * differently.
+ *
+ * @param {ve.dm.Document} documentModel
+ * @param {ve.Range} range Range to check
+ * @param {string} text Expected text content of the range
+ * @param {boolean} [caseSensitiveString=true] Whether the comparison is case sensitive
+ * @return {boolean} Whether the range's content matches the text
+ */
+mw.editcheck.BaseEditCheck.prototype.doesRangeContentMatch = function ( documentModel, range, text, caseSensitiveString = true ) {
+	return documentModel.findText(
+		text,
+		{ searchRange: range, caseSensitiveString }
+	).some( ( foundRange ) => foundRange.equals( range ) );
+};
+
+/**
  * Get the heading hierarchy at a given range
  *
  * @param {number} offset

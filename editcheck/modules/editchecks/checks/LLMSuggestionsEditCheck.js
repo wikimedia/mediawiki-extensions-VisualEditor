@@ -117,7 +117,8 @@ mw.editcheck.LLMSuggestionEditCheck.prototype.onBranchNodeChange = function ( su
 		}
 		if (
 			!range.isCollapsed() && // deleted fragment
-			fragment.getText( '\uFFFC' ) === suggestion.target && // modified text might no longer apply
+			// modified text might no longer apply
+			this.doesRangeContentMatch( documentModel, range, suggestion.target ) &&
 			modified.some( ( modifiedRange ) => modifiedRange.touchesRange( range ) )
 		) {
 			suggestion.previouslyApplied = true;
