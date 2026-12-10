@@ -1,0 +1,14 @@
+{
+	"@metadata": {
+		"authors": [
+			"Ezagren"
+		]
+	},
+	"editcheck-dialog-action-no": "Kada",
+	"editcheck-dialog-action-yes": "Inggih",
+	"editcheck-dialog-action-decline": "Indah",
+	"editcheck-dialog-action-revise": "Paubahan",
+	"editcheck-dialog-action-recheck": "Pariksa ulang",
+	"editcheck-dialog-action-back": "Bulik",
+	"editcheck-dialog-action-submit": "Kirim"
+}
