@@ -26,7 +26,7 @@ DOMPurify:
   license: MPL-2.0 OR Apache-2.0
   homepage: https://github.com/cure53/DOMPurify
   authors: Mario Heiderich and other contributors
-  version: 3.4.17
+  version: 3.5.1
   type: doc-only
 
 Universal Language Selector data:

@@ -2,7 +2,7 @@
 	"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
 	"bomFormat": "CycloneDX",
 	"specVersion": "1.6",
-	"serialNumber": "urn:uuid:cb1a9cb1-ef57-4523-aa8d-6a6d1143cd76",
+	"serialNumber": "urn:uuid:c17849b0-3992-4a98-82a7-26307598ad61",
 	"version": 1,
 	"components": [
 		{
@@ -57,7 +57,7 @@
 		{
 			"type": "library",
 			"name": "DOMPurify",
-			"version": "3.4.17",
+			"version": "3.5.1",
 			"licenses": [
 				{
 					"expression": "MPL-2.0 OR Apache-2.0"
