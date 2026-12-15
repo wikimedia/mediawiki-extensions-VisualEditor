@@ -292,7 +292,7 @@ ve.ui.EditCheckDialog.prototype.showActions = function ( actions, newActions, la
 		// This dialog is scoped to a single action or section (e.g. MobileEditCheckDialog),
 		// its current action was a system message, and nothing replaced it in this update.
 		// This means it has nothing left to show and should close.
-		this.setCurrentAction( null, fromUserAction, true );
+		this.setCurrentAction( null, fromUserAction, true, true );
 		Promise.resolve().then( () => {
 			// Defer the actual close by a tick, because a caller can still navigate this dialog
 			// to a different action synchronously (such as with the 'view more' button),
@@ -371,8 +371,10 @@ ve.ui.EditCheckDialog.prototype.renderAction = function ( action ) {
  * @param {mw.editcheck.EditCheckAction|null} action New action
  * @param {boolean} fromUserAction The change was triggered by a user action
  * @param {boolean} [internal] Change was triggered internally
+ * @param {boolean} [silent] Only update the bookkeeping (#currentAction, #currentOffset);
+ *  don't redraw anything.
  */
-ve.ui.EditCheckDialog.prototype.setCurrentAction = function ( action, fromUserAction, internal ) {
+ve.ui.EditCheckDialog.prototype.setCurrentAction = function ( action, fromUserAction, internal, silent ) {
 	// TODO: work out how to tell the window to recalculate height here
 
 	let offset = this.currentActions.indexOf( action );
@@ -383,6 +385,10 @@ ve.ui.EditCheckDialog.prototype.setCurrentAction = function ( action, fromUserAc
 
 	this.currentAction = action;
 	this.currentOffset = offset;
+
+	if ( silent ) {
+		return;
+	}
 
 	this.currentActions.forEach( ( cAction, i ) => {
 		cAction.widget.toggleCollapse( i !== offset );
