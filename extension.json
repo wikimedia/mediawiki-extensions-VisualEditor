@@ -225,7 +225,8 @@
 			"class": "MediaWiki\\Extension\\VisualEditor\\EditCheck\\ApiEditCheckReferenceUrl",
 			"services": [
 				"HookContainer",
-				"TitleFactory"
+				"TitleFactory",
+				"UrlUtils"
 			],
 			"optional_services": [
 				"AbuseFilterBlockedDomainStorage",

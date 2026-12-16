@@ -94,6 +94,13 @@ class ApiEditCheckReferenceUrlTest extends ApiTestCase {
 			'bare domain with "//" in the path' => [ 'example.org/a//b', 'https://example.org/a//b' ],
 			'full URL' => [ 'http://example.org/page', 'http://example.org/page' ],
 			'protocol-relative URL' => [ '//example.org/page', 'https://example.org/page' ],
+			'bare domain with a URL in the path' => [
+				'web.archive.org/web/2020/https://example.org/',
+				'https://web.archive.org/web/2020/https://example.org/',
+			],
+			'full URL with an uppercase scheme' => [ 'HTTPS://example.org/page', 'HTTPS://example.org/page' ],
+			'bare domain with surrounding whitespace' => [ ' example.org/page ', 'https://example.org/page' ],
+			'URL with a scheme that has no "//"' => [ 'mailto:info@example.org', 'mailto:info@example.org' ],
 		];
 	}
 

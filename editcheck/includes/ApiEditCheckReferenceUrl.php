@@ -13,6 +13,7 @@ use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Title\TitleFactory;
+use MediaWiki\Utils\UrlUtils;
 use Wikimedia\Message\MessageSpecifier;
 use Wikimedia\ParamValidator\ParamValidator;
 
@@ -28,6 +29,7 @@ class ApiEditCheckReferenceUrl extends ApiBase {
 		string $name,
 		HookContainer $hookContainer,
 		private readonly TitleFactory $titleFactory,
+		private readonly UrlUtils $urlUtils,
 		private readonly ?IBlockedDomainStorage $blockedDomainStorage,
 		private readonly ?BlockedDomainValidator $blockedDomainValidator,
 	) {
@@ -72,13 +74,18 @@ class ApiEditCheckReferenceUrl extends ApiBase {
 	 * Checks, and hook handlers, only understand full URLs, but people type bare domains
 	 *
 	 * @param string $url URL as given
-	 * @return string The URL with a scheme. Bare domains and protocol-relative URLs get https.
+	 * @return string The URL with a scheme, without surrounding whitespace. Bare domains and
+	 *  protocol-relative URLs get https.
 	 */
 	private function toFullUrl( string $url ): string {
+		// BlockedExternalDomains trims, but cannot remove a space after the scheme
+		$url = trim( $url );
 		if ( str_starts_with( $url, '//' ) ) {
 			return 'https:' . $url;
 		}
-		return str_contains( $url, '://' ) ? $url : 'https://' . $url;
+		// Look for the scheme only at the start. A bare archive URL has "://" in its path.
+		return preg_match( '/^(?:' . $this->urlUtils->validAbsoluteProtocols() . ')/i', $url ) ?
+			$url : 'https://' . $url;
 	}
 
 	/**
