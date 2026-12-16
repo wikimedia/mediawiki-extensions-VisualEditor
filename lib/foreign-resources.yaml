@@ -40,7 +40,7 @@ PapaParse:
   license: MIT
   homepage: https://www.papaparse.com/
   authors: Matthew Holt and other contributors
-  version: 5.7.0
+  version: 5.7.1
   type: doc-only
 
 PeerJS:
@@ -54,7 +54,7 @@ RangeFix:
   license: MIT
   homepage: https://github.com/edg2s/rangefix
   authors: Ed Sanders and other contributors
-  version: 0.3.1
+  version: 0.3.2
   type: doc-only
 
 socket.io-client:

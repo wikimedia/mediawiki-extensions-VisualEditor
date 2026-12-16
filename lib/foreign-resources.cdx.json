@@ -2,7 +2,7 @@
 	"$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
 	"bomFormat": "CycloneDX",
 	"specVersion": "1.6",
-	"serialNumber": "urn:uuid:c17849b0-3992-4a98-82a7-26307598ad61",
+	"serialNumber": "urn:uuid:a3766498-1550-4953-80cd-6c81f103819b",
 	"version": 1,
 	"components": [
 		{
@@ -99,7 +99,7 @@
 		{
 			"type": "library",
 			"name": "PapaParse",
-			"version": "5.7.0",
+			"version": "5.7.1",
 			"licenses": [
 				{
 					"license": {
@@ -148,7 +148,7 @@
 		{
 			"type": "library",
 			"name": "RangeFix",
-			"version": "0.3.1",
+			"version": "0.3.2",
 			"licenses": [
 				{
 					"license": {
