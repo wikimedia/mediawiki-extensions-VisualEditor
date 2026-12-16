@@ -52,8 +52,9 @@ OO.inheritClass( ve.init.mw.Target, ve.init.Target );
  *
  * Extensions can add content under the field, and checks that run when the editor
  * applies the template. A check runs only when the value changed since the dialog
- * opened. A rejected promise keeps the dialog open. The dialog shows nothing, so the
- * check shows why.
+ * opened. To keep the dialog open, it returns false, or a promise resolved with false.
+ * The dialog shows nothing, so the check shows why. A check that fails, or that does
+ * not settle in 5 seconds, is logged and ignored.
  *
  *     mw.hook( 've.newTarget' ).add( ( target ) => {
  *         target.on( 'templateParameterPageSetup', ( field ) => {
@@ -61,7 +62,7 @@ OO.inheritClass( ve.init.mw.Target, ve.init.Target );
  *                 return;
  *             }
  *             field.$container.append( $( '<p>' ).text( 'Use a reliable source' ) );
- *             field.addCheck( ( value ) => checkUrl( value ) );
+ *             field.addCheck( ( value ) => checkUrl( value ).then( ( result ) => result.ok ) );
  *         } );
  *     } );
  *
@@ -73,9 +74,20 @@ OO.inheritClass( ve.init.mw.Target, ve.init.Target );
  * @param {jQuery} field.$overlay Overlay for popups
  * @param {Function} field.getValue Get the current value, trimmed
  * @param {string} field.originalValue Value, trimmed, when the dialog opened
- * @param {Function} field.setInvalid Mark the field as invalid, or not, with a boolean
- * @param {Function} field.addCheck Add a check. It is called with the trimmed value, and
- *  returns a promise.
+ * @param {Function} field.setInvalid Mark the field as invalid, or not, with a boolean.
+ *  The mark stays until it is removed.
+ * @param {Function} field.addCheck Add a check. It is called with the trimmed value.
+ */
+
+/**
+ * Fired when the template dialog removes the page of a parameter, also when it closes.
+ * Extensions remove here what they added in templateParameterPageSetup, e.g. popups in
+ * the overlay.
+ *
+ * @event ve.init.mw.Target#templateParameterPageTeardown
+ * @param {Object} field
+ * @param {ve.dm.MWParameterModel} field.parameter
+ * @param {jQuery} field.$container Container under the field
  */
 
 /* Static Properties */

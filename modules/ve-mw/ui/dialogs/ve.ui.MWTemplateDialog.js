@@ -219,12 +219,27 @@ ve.ui.MWTemplateDialog.prototype.setUpParameterPage = function ( page ) {
 		$overlay: this.$overlay,
 		getValue: () => page.valueInput.getValue().trim(),
 		originalValue: this.originalValues.get( page.parameter ),
-		setInvalid: ( invalid ) => {
-			if ( page.valueInput.setValidityFlag ) {
-				page.valueInput.setValidityFlag( !invalid );
-			}
-		},
+		setInvalid: page.setMarkedInvalid.bind( page ),
 		addCheck: page.addValueCheck.bind( page )
+	} );
+	this.setUpParameterPages.add( page );
+};
+
+/**
+ * Tell extensions that the page of a parameter is removed, so they can remove what they
+ * added for it
+ *
+ * @private
+ * @param {OO.ui.PageLayout} page Removed page
+ * @fires ve.init.mw.Target#templateParameterPageTeardown
+ */
+ve.ui.MWTemplateDialog.prototype.tearDownParameterPage = function ( page ) {
+	if ( !this.setUpParameterPages.delete( page ) ) {
+		return;
+	}
+	ve.init.target.emit( 'templateParameterPageTeardown', {
+		parameter: page.parameter,
+		$container: page.$field
 	} );
 };
 
@@ -331,6 +346,15 @@ ve.ui.MWTemplateDialog.prototype.initialize = function () {
 	this.bookletLayout = new ve.ui.MWTwoPaneTransclusionDialogLayout( this.constructor.static.bookletLayoutConfig );
 	// TODO: Remove once all references are gone.
 	this.sidebar = this.bookletLayout.sidebar;
+	// Pages that extensions were told about, see #setUpParameterPage
+	this.setUpParameterPages = new Set();
+
+	// Events
+	this.bookletLayout.stackLayout.connect( this, {
+		remove: 'tearDownParameterPage',
+		// When all pages are cleared, e.g. when the dialog closes, 'remove' is not emitted
+		clear: () => this.setUpParameterPages.forEach( ( page ) => this.tearDownParameterPage( page ) )
+	} );
 
 	// Initialization
 	this.$content.addClass( 've-ui-mwTemplateDialog' );
@@ -342,7 +366,8 @@ ve.ui.MWTemplateDialog.prototype.initialize = function () {
  * that changed since the dialog opened are checked.
  *
  * @protected
- * @return {Promise} Settled when all checks are settled. Rejected when a check is rejected.
+ * @return {Promise<boolean>} Resolved when all checks are settled: false when a check
+ *  refuses a value
  */
 ve.ui.MWTemplateDialog.prototype.checkParameterValues = function () {
 	const isChanged = ( page ) => page.valueInput.getValue().trim() !== this.originalValues.get( page.parameter );
@@ -350,20 +375,12 @@ ve.ui.MWTemplateDialog.prototype.checkParameterValues = function () {
 		( page ) => page instanceof ve.ui.MWParameterPage && page.valueChecks.length && isChanged( page )
 	);
 	if ( !pages.length ) {
-		return Promise.resolve();
+		return Promise.resolve( true );
 	}
-	const errors = [];
 	this.pushPending();
-	// Wait for all checks, so that Done is not available again while a check runs
-	return Promise.all( pages.map(
-		( page ) => page.checkValue().catch( ( error ) => {
-			errors.push( error );
-		} )
-	) ).then( () => {
+	return Promise.all( pages.map( ( page ) => page.checkValue() ) ).then( ( results ) => {
 		this.popPending();
-		if ( errors.length ) {
-			throw errors[ 0 ];
-		}
+		return !results.includes( false );
 	} );
 };
 
@@ -372,12 +389,12 @@ ve.ui.MWTemplateDialog.prototype.checkParameterValues = function () {
  * If no required parameters were left blank, or if they were but the user decided to go ahead
  *  anyway, the checks of parameter values run (see #checkParameterValues), and the
  *  returned promise is resolved when they pass.
- * Otherwise, the returned promise will be rejected.
+ * Otherwise, the returned promise will be rejected, with no value.
  *
  * Dialogs with their own process to apply the template, such as Cite's citation dialog,
  * call this, so they run the checks of parameter values too.
  *
- * @private
+ * @protected
  * @return {jQuery.Promise}
  */
 ve.ui.MWTemplateDialog.prototype.checkRequiredParameters = function () {
@@ -444,7 +461,10 @@ ve.ui.MWTemplateDialog.prototype.checkRequiredParameters = function () {
 	} else {
 		deferred.resolve();
 	}
-	return deferred.promise().then( () => this.checkParameterValues() );
+	return deferred.promise()
+		.then( () => this.checkParameterValues() )
+		// Reject with no value, as callers such as Cite's citation dialog expect
+		.then( ( valuesPass ) => valuesPass ? undefined : ve.createDeferred().reject().promise() );
 };
 
 /**

@@ -39,6 +39,9 @@ ve.ui.MWParameterPage = function VeUiMWParameterPage( parameter, config ) {
 	this.hasValue = null;
 	// Functions that extensions register to check the value
 	this.valueChecks = [];
+	// An extension marked the value as invalid
+	this.markedInvalid = false;
+	this.hasMarkedInvalidValidation = false;
 
 	this.$info = $( '<div>' );
 	this.$field = $( '<div>' );
@@ -144,6 +147,16 @@ ve.ui.MWParameterPage = function VeUiMWParameterPage( parameter, config ) {
 /* Inheritance */
 
 OO.inheritClass( ve.ui.MWParameterPage, OO.ui.PageLayout );
+
+/* Static Properties */
+
+/**
+ * Time in milliseconds after which a check of the value is ignored
+ *
+ * @static
+ * @property {number}
+ */
+ve.ui.MWParameterPage.static.valueCheckTimeout = 5000;
 
 /* Events */
 
@@ -319,11 +332,43 @@ ve.ui.MWParameterPage.prototype.onValueInputChange = function () {
 };
 
 /**
+ * Mark the value as invalid, or not. The mark stays until it is removed, also when the
+ * input validates its value again.
+ *
+ * @param {boolean} invalid
+ */
+ve.ui.MWParameterPage.prototype.setMarkedInvalid = function ( invalid ) {
+	const input = this.valueInput;
+	if ( !input.setValidityFlag ) {
+		return;
+	}
+	if ( !this.hasMarkedInvalidValidation ) {
+		// Add the mark to the input's own validation, which runs on blur and on change.
+		// Do this only on first use, so that inputs without a listener do not change.
+		const ownValidate = input.validate;
+		input.setValidation( ( value ) => {
+			if ( this.markedInvalid ) {
+				return false;
+			}
+			if ( ownValidate instanceof RegExp ) {
+				return ownValidate.test( value );
+			}
+			return ownValidate ? ownValidate.call( input, value ) : true;
+		} );
+		this.hasMarkedInvalidValidation = true;
+	}
+	this.markedInvalid = invalid;
+	// Without the mark, the input's own validation decides
+	input.setValidityFlag( invalid ? false : undefined );
+};
+
+/**
  * Register a check of the value, which runs when the editor applies the template
  *
- * @param {Function} check Called with the trimmed value. It returns a promise. A rejected
- *  promise, or an error, keeps the dialog open. The dialog shows nothing, so the check
- *  shows why.
+ * @param {Function} check Called with the trimmed value. It returns false, or a promise
+ *  resolved with false, to keep the dialog open. The dialog shows nothing, so the check
+ *  shows why. A check that fails, or that does not settle in time (see
+ *  #valueCheckTimeout), is logged and ignored.
  */
 ve.ui.MWParameterPage.prototype.addValueCheck = function ( check ) {
 	this.valueChecks.push( check );
@@ -332,22 +377,45 @@ ve.ui.MWParameterPage.prototype.addValueCheck = function ( check ) {
 /**
  * Run the registered checks of the value
  *
- * @return {Promise} Settled when all checks are settled. Rejected when a check is rejected.
+ * @return {Promise<boolean>} Resolved when all checks are settled: false when a check
+ *  refuses the value
  */
 ve.ui.MWParameterPage.prototype.checkValue = function () {
-	const value = this.valueInput.getValue().trim(),
-		errors = [];
-	// A check that throws rejects too, and does not stop the other checks
-	return Promise.all( this.valueChecks.map(
-		( check ) => new Promise( ( resolve ) => {
-			resolve( check( value ) );
-		} ).catch( ( error ) => {
-			errors.push( error );
-		} )
-	) ).then( () => {
-		if ( errors.length ) {
-			throw errors[ 0 ];
+	const value = this.valueInput.getValue().trim();
+	return Promise.all( this.valueChecks.map( ( check ) => this.runValueCheck( check, value ) ) )
+		.then( ( results ) => !results.includes( false ) );
+};
+
+/**
+ * @private
+ * @param {Function} check
+ * @param {string} value
+ * @return {Promise<boolean>} Resolved with false when the check refuses the value
+ */
+ve.ui.MWParameterPage.prototype.runValueCheck = function ( check, value ) {
+	const name = this.parameter.getName();
+	let timeoutId;
+	const timeout = new Promise( ( resolve ) => {
+		timeoutId = setTimeout( () => {
+			mw.log.error( 'Check of parameter "' + name + '" did not settle in time, so it is ignored' );
+			resolve( true );
+		}, this.constructor.static.valueCheckTimeout );
+	} );
+	const result = new Promise( ( resolve ) => {
+		resolve( check( value ) );
+	} ).then(
+		( checkResult ) => checkResult !== false,
+		( error ) => {
+			mw.log.error( 'Check of parameter "' + name + '" failed, so it is ignored', error );
+			if ( error instanceof Error ) {
+				mw.errorLogger.logError( error, 'error.visualeditor' );
+			}
+			return true;
 		}
+	);
+	// A broken or slow check must not stop the editor from applying the template
+	return Promise.race( [ result, timeout ] ).finally( () => {
+		clearTimeout( timeoutId );
 	} );
 };
 

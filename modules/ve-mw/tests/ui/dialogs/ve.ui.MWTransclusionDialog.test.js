@@ -122,6 +122,7 @@
 		$overlay: $( '<div>' ),
 		loaded: false,
 		originalValues: new Map(),
+		setUpParameterPages: new Set(),
 		bookletLayout: { addPages: () => {} },
 		transclusionModel: { getIndex: () => 0 },
 		isReadOnly: () => readOnly,
@@ -153,7 +154,7 @@
 		return pages;
 	};
 
-	QUnit.test( 'templateParameterPageSetup event', function ( assert ) {
+	QUnit.test( 'templateParameterPageSetup event', async function ( assert ) {
 		const handler = this.sandbox.spy(),
 			url = makeParameter( 'url', 'https://example.org/old' );
 
@@ -176,6 +177,10 @@
 		field.setInvalid( true );
 		assert.true( urlPage.valueInput.hasFlag( 'invalid' ), 'the field can be marked as invalid' );
 		field.setInvalid( false );
+		// The input validates its value again, which is async
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve );
+		} );
 		assert.false( urlPage.valueInput.hasFlag( 'invalid' ), 'and as valid again' );
 
 		// The page is rebuilt with a changed value, e.g. when parts are reordered
@@ -203,12 +208,14 @@
 		await dialog.checkParameterValues();
 		assert.true( check.calledOnceWithExactly( 'https://example.org/new' ), 'a changed value is checked, trimmed' );
 
-		page.addValueCheck( () => Promise.reject( new Error( 'Refused' ) ) );
-		await dialog.checkParameterValues().then(
-			() => assert.true( false, 'Done stops' ),
-			() => assert.true( true, 'a rejected check stops Done' )
-		);
-		assert.strictEqual( dialog.pushPending.callCount, 2, 'pending while checks run' );
+		this.sandbox.stub( mw.log, 'error' );
+		this.sandbox.stub( mw.errorLogger, 'logError' );
+		page.addValueCheck( () => Promise.reject( new Error( 'Broken' ) ) );
+		assert.true( await dialog.checkParameterValues(), 'a check that fails does not stop Done' );
+
+		page.addValueCheck( () => Promise.resolve( false ) );
+		assert.false( await dialog.checkParameterValues(), 'a check that refuses stops Done' );
+		assert.strictEqual( dialog.pushPending.callCount, 3, 'pending while checks run' );
 		assert.strictEqual( dialog.popPending.callCount, dialog.pushPending.callCount,
 			'the dialog is not pending after the checks' );
 	} );
@@ -221,38 +228,62 @@
 			slow = ve.createDeferred(),
 			pages = addPages( dialog, ( field ) => field.addCheck(
 				field.parameter.getName() === 'url' ?
-					() => Promise.reject( new Error( 'Refused' ) ) :
+					() => false :
 					() => slow.promise()
 			), makeParameter( 'url' ), makeParameter( 'title' ) );
 		pages.forEach( ( page ) => page.valueInput.setValue( 'https://example.org/page' ) );
 
 		let settled = false;
-		const result = dialog.checkParameterValues().catch( () => {
+		const result = dialog.checkParameterValues().then( () => {
 			settled = true;
 		} );
-		// Let the rejected check settle
+		// Let the refusing check settle
 		await new Promise( ( resolve ) => {
 			setTimeout( resolve );
 		} );
-		assert.false( settled, 'a rejected check does not stop Done before the other checks are settled' );
+		assert.false( settled, 'a refusing check does not stop Done before the other checks are settled' );
 		assert.true( dialog.popPending.notCalled, 'the dialog stays pending' );
 
 		slow.resolve();
 		await result;
-		assert.true( settled, 'it rejects when all checks are settled' );
+		assert.true( settled, 'it settles when all checks are settled' );
 		assert.true( dialog.popPending.calledOnce, 'the dialog is not pending after the checks' );
+	} );
+
+	QUnit.test( 'templateParameterPageTeardown event', function ( assert ) {
+		const handler = this.sandbox.spy(),
+			dialog = makeDialog(),
+			[ urlPage ] = addPages( dialog, () => {}, makeParameter( 'url' ) ),
+			titlePage = new ve.ui.MWParameterPage( makeParameter( 'title' ), { $overlay: $( '<div>' ) } );
+
+		ve.init.target.on( 'templateParameterPageTeardown', handler );
+		try {
+			dialog.tearDownParameterPage( titlePage );
+			assert.true( handler.notCalled, 'not fired for a page that was not set up' );
+
+			dialog.tearDownParameterPage( urlPage );
+			assert.true( handler.calledOnce, 'fired for a page that was set up' );
+			assert.strictEqual( handler.firstCall.args[ 0 ].parameter, urlPage.parameter, 'parameter' );
+			assert.strictEqual( handler.firstCall.args[ 0 ].$container[ 0 ], urlPage.$field[ 0 ],
+				'container under the field' );
+
+			dialog.tearDownParameterPage( urlPage );
+			assert.true( handler.calledOnce, 'fired once for each page' );
+		} finally {
+			ve.init.target.off( 'templateParameterPageTeardown', handler );
+		}
 	} );
 
 	QUnit.test( 'checkRequiredParameters runs the checks of parameter values', async function ( assert ) {
 		const dialog = makeDialog(),
-			check = this.sandbox.stub().callsFake( () => Promise.reject( new Error( 'Refused' ) ) ),
+			check = this.sandbox.stub().returns( false ),
 			[ page ] = addPages( dialog, ( field ) => field.addCheck( check ), makeParameter( 'url' ) );
 		page.valueInput.setValue( 'https://example.org/page' );
 
 		// Cite's citation dialog applies the template with its own process, which calls this
 		await dialog.checkRequiredParameters().then(
 			() => assert.true( false, 'it rejects' ),
-			() => assert.true( true, 'a rejected check rejects it' )
+			( error ) => assert.strictEqual( error, undefined, 'a check that refuses rejects it, with no value' )
 		);
 		assert.true( check.calledOnceWithExactly( 'https://example.org/page' ), 'the check runs' );
 	} );
