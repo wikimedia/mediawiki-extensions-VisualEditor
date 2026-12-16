@@ -32,6 +32,7 @@
 	"tag-editcheck-tone-shown-description": "O EditCheck considera que talvez fosse necessário ajustar o tom de alguns conteúdos, e a interface de usuário foi exibida",
 	"tag-editcheck-paste-shown": "Edit Check (colar) exibida",
 	"tag-editcheck-paste-shown-description": "O EditCheck solicitou esclarecimentos sobre o conteúdo colado pelo editor, que foi então removido ou confirmado como permitido",
+	"tag-editcheck-llm-paste-shown": "Edit Check (colagem de LLM) exibida",
 	"tag-editsuggestion-seen": "Sugestão de edição vista",
 	"tag-editsuggestion-seen-description": "Pelo menos uma sugestão de edição provavelmente foi vista pelo usuário.",
 	"tag-editsuggestion-used": "Sugestão de edição usada",
