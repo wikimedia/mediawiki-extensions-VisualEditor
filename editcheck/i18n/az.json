@@ -81,6 +81,8 @@
 	"editcheck-sourceveri-quote-label": "Mənbə deyir:",
 	"editcheck-sourceveri-go-to-source": "Mənbəyə get:",
 	"editcheck-sourceveri-model-comments": "Model deyir:",
+	"editcheck-sourceveri-example-quote": "Körpü altı illik tikintidən sonra 1932-ci ildə istifadəyə verildi.",
+	"editcheck-sourceveri-example-comments": "Mənbə məqalənin mətnindən fərqli açılış ilini göstərir.",
 	"editcheck-sourceveri-reject-irrelevant": "Təklif əhəmiyyətsizdir. Mənbə bu iddianı dəstəkləyir.",
 	"editcheck-sourceveri-reject-valid-nofix": "Təklif doğrudur, amma indi bunu düzəltməyəcəyəm.",
 	"editcheck-sourceveri-reject-other": "Digər",

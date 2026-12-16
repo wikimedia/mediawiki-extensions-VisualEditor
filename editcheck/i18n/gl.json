@@ -81,6 +81,8 @@
 	"editcheck-sourceveri-quote-label": "A fonte di:",
 	"editcheck-sourceveri-go-to-source": "Ir á fonte:",
 	"editcheck-sourceveri-model-comments": "Comentarios do modelo:",
+	"editcheck-sourceveri-example-quote": "A ponte abriuse ao tráfico en 1932, despois de seis anos de construción.",
+	"editcheck-sourceveri-example-comments": "A fonte indica un ano de apertura diferente ao do texto do artigo.",
 	"editcheck-sourceveri-reject-irrelevant": "A suxestión é irrelevante. A fonte apoia esta afirmación.",
 	"editcheck-sourceveri-reject-valid-nofix": "A suxestión é válida, pero agora non vou corrixir isto.",
 	"editcheck-sourceveri-reject-other": "Outro",

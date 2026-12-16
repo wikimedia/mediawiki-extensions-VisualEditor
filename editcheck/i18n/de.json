@@ -82,6 +82,8 @@
 	"editcheck-sourceveri-quote-label": "Die Quelle besagt:",
 	"editcheck-sourceveri-go-to-source": "Geht zu der Quelle:",
 	"editcheck-sourceveri-model-comments": "Modellkommentare:",
+	"editcheck-sourceveri-example-quote": "Die Brücke wurde 1932 nach sechsjähriger Bauzeit für den Verkehr freigegeben.",
+	"editcheck-sourceveri-example-comments": "Die Quelle gibt ein anderes Eröffnungsjahr an als der Artikeltext.",
 	"editcheck-sourceveri-reject-irrelevant": "Der Vorschlag ist irrelevant. Die Quelle stützt diese Behauptung.",
 	"editcheck-sourceveri-reject-valid-nofix": "Der Vorschlag ist berechtigt, aber ich werde das jetzt nicht beheben.",
 	"editcheck-sourceveri-reject-other": "Andere",

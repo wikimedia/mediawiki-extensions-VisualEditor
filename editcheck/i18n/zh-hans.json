@@ -92,6 +92,8 @@
 	"editcheck-sourceveri-quote-label": "来源内容：",
 	"editcheck-sourceveri-go-to-source": "前往来源：",
 	"editcheck-sourceveri-model-comments": "模型留言：",
+	"editcheck-sourceveri-example-quote": "该桥梁在历经六年建设后，于1932年通车。",
+	"editcheck-sourceveri-example-comments": "来源提供的通车年份与条目内容中的年份不同。",
 	"editcheck-sourceveri-reject-irrelevant": "建议不相关。来源可以支持此说法。",
 	"editcheck-sourceveri-reject-valid-nofix": "建议有效，但我现在不打算做出修正。",
 	"editcheck-sourceveri-reject-other": "其他",

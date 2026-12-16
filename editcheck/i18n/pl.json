@@ -86,6 +86,8 @@
 	"editcheck-sourceveri-quote-label": "Źródło podaje:",
 	"editcheck-sourceveri-go-to-source": "Przejdź do źródła:",
 	"editcheck-sourceveri-model-comments": "Komentarz modelu:",
+	"editcheck-sourceveri-example-quote": "Budowa mostu trwała sześć lat, po czym w 1932 roku oddano go do użytku.",
+	"editcheck-sourceveri-example-comments": "W źródle podano inny rok otwarcia niż w treści artykułu.",
 	"editcheck-sourceveri-reject-irrelevant": "Sugestia jest nieistotna. Źródło potwierdza tę informację.",
 	"editcheck-sourceveri-reject-valid-nofix": "Sugestia jest słuszna, ale nie poprawię tego teraz.",
 	"editcheck-sourceveri-reject-other": "Inne",
