@@ -22,6 +22,7 @@
 			"Tarjeimo"
 		]
 	},
+	"collabpad-disabled": "CollabPad er ikke aktivert på denne wikien.",
 	"collabpad-doctitle": "CollabPad: $1",
 	"collabpad-import-subtitle": "Importert fra $1",
 	"collabpad": "CollabPad",
@@ -243,6 +244,7 @@
 	"visualeditor-educationpopup-dismiss": "Ok, skjønner",
 	"visualeditor-expandable-less": "Mindre",
 	"visualeditor-expandable-more": "Mer",
+	"visualeditor-expandableerror-toggle": "Slå på/av synlighet",
 	"visualeditor-feedback-defaultmessage": "URL: $1",
 	"visualeditor-formatdropdown-format-mw-heading1": "Sidetittel",
 	"visualeditor-formatdropdown-format-mw-heading2": "Overskrift",

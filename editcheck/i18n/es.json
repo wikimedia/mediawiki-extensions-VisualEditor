@@ -98,6 +98,7 @@
 	"editcheck-specialeditchecks-header-betafeatures": "Funcionalidades beta",
 	"editcheck-specialeditchecks-header-default": "Comprobaciones predeterminadas",
 	"editcheck-specialeditchecks-header-experimental": "Comprobaciones experimentales",
+	"editcheck-specialeditchecks-header-unsupported": "Verificaciones no admitidas",
 	"editcheck-specialeditchecks-col-title": "Título",
 	"editcheck-specialeditchecks-col-name": "Nombre",
 	"editcheck-specialeditchecks-col-appearance": "Apariencia",

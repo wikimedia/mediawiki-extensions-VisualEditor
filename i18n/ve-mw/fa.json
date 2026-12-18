@@ -60,7 +60,7 @@
 	"visualeditor-autosave-modified-prompt-title": "به ویرایش {{GENDER:|خود}} ادامه می‌دهید؟",
 	"visualeditor-autosave-not-recovered-text": "تغییرات ذخیره‌نشدهٔ شما نمی‌تواند بازیابی شود.",
 	"visualeditor-autosave-not-recovered-title": "ناتوان در بازیابی تغییر",
-	"visualeditor-autosave-recovered-text": "تغییرات ذخیره‌نشدهٔ شما به صورت خودکار بازیابی شد.",
+	"visualeditor-autosave-recovered-text": "تغییرات ذخیره‌نشدهٔ شما به‌طور خودکار بازیابی شد.",
 	"visualeditor-autosave-recovered-title": "تغییرات بازیابی شد",
 	"visualeditor-backbutton-tooltip": "بازگشت به عقب",
 	"visualeditor-ca-createlocaldescriptionsource": "افزودن منبع توضیحات محلی",
