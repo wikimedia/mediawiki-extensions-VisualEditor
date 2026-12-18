@@ -86,6 +86,8 @@
 	"editcheck-sourceveri-quote-label": "يقول المصدر:",
 	"editcheck-sourceveri-go-to-source": "الانتقال إلى المصدر:",
 	"editcheck-sourceveri-model-comments": "تعليقات النموذج:",
+	"editcheck-sourceveri-example-quote": "تم افتتاح الجسر أمام حركة المرور في عام 1932، بعد ست سنوات من التشييد.",
+	"editcheck-sourceveri-example-comments": "يذكر المصدر سنة افتتاح مختلفة عن نص المقال.",
 	"editcheck-sourceveri-reject-irrelevant": "الاقتراح غير ذي صلة. المصدر يدعم هذا الادعاء.",
 	"editcheck-sourceveri-reject-valid-nofix": "الاقتراح سليم، لكنني لن أصلح هذا الآن.",
 	"editcheck-sourceveri-reject-other": "غير ذلك",

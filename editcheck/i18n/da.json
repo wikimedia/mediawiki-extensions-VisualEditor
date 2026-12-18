@@ -80,6 +80,8 @@
 	"editcheck-sourceveri-quote-label": "Kilden siger:",
 	"editcheck-sourceveri-go-to-source": "Gå til kilde:",
 	"editcheck-sourceveri-model-comments": "Modelkommentarer:",
+	"editcheck-sourceveri-example-quote": "Broen åbnede for trafik i 1932, efter seks års byggeri.",
+	"editcheck-sourceveri-example-comments": "Kilden angiver et andet åbningsår end artiklens tekst.",
 	"editcheck-sourceveri-reject-irrelevant": "Forslaget er irrelevant. Kilden understøtter denne påstand.",
 	"editcheck-sourceveri-reject-valid-nofix": "Forslaget er gyldigt, men jeg vil ikke rette det lige nu.",
 	"editcheck-sourceveri-reject-other": "Andet",
