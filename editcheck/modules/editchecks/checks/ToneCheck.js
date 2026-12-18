@@ -37,7 +37,7 @@ mw.editcheck.ToneCheck.static.description = ve.deferJQueryMsg( 'editcheck-tone-d
 
 mw.editcheck.ToneCheck.static.attribution = 'ai';
 
-mw.editcheck.ToneCheck.static.attributionLink = OO.ui.deferMsg( 'editcheck-tone-footerlink' );
+mw.editcheck.ToneCheck.static.attributionLabel = ve.deferJQueryMsg( 'editcheck-tone-attribution' );
 
 mw.editcheck.ToneCheck.static.successResult = OO.ui.deferMsg( 'editcheck-tone-thank' );
 

@@ -14,7 +14,8 @@
  * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.prompt] Prompt to show before choices
  * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.subtitle] Subtitle, see BaseEditCheck.static.subtitle
  * @param {string} [config.attribution] Attribution type, see BaseEditCheck.static.attribution
- * @param {string} [config.attributionLink] Attribution link URL
+ * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.attributionLabel] Attribution text,
+ *  see BaseEditCheck.static.attributionLabel
  * @param {string} [config.id] Optional unique identifier
  * @param {string} [config.name] Name to report this action as, if it should be
  *  distinguished from other actions of the same check
@@ -42,7 +43,7 @@ mw.editcheck.EditCheckAction = function MWEditCheckAction( config ) {
 	this.prompt = config.prompt;
 	this.subtitle = config.subtitle;
 	this.attribution = config.attribution;
-	this.attributionLink = config.attributionLink;
+	this.attributionLabel = config.attributionLabel;
 	this.id = config.id;
 	this.name = config.name;
 	this.title = config.title;
@@ -172,12 +173,12 @@ mw.editcheck.EditCheckAction.prototype.getAttribution = function () {
 };
 
 /**
- * Get the action's attribution link, if any
+ * Get the action's attribution text, if any
  *
- * @return {string|undefined} URL
+ * @return {jQuery|string|Function|OO.ui.HtmlSnippet|undefined}
  */
-mw.editcheck.EditCheckAction.prototype.getAttributionLink = function () {
-	return this.attributionLink || this.check.getAttributionLink( this );
+mw.editcheck.EditCheckAction.prototype.getAttributionLabel = function () {
+	return this.attributionLabel || this.check.getAttributionLabel( this );
 };
 
 /**
@@ -361,7 +362,7 @@ mw.editcheck.EditCheckAction.prototype.render = function ( collapsed, singleActi
 		message: this.getDescription(),
 		bodyContent: this.getBodyContent(),
 		attribution: this.getAttribution(),
-		attributionLink: this.getAttributionLink(),
+		attributionLabel: this.getAttributionLabel(),
 		prompt: this.getPrompt(),
 		choices: this.getChoices(),
 		mode: this.mode,

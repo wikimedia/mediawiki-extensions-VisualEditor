@@ -529,26 +529,28 @@ QUnit.test( 'EditCheckActionWidget: card elements', ( assert ) => {
 	assert.strictEqual( attributionText( $el ), ve.msg( 'editcheck-attribution-ai' ), 'AI attribution' );
 	assert.true( $el.find( '.ve-ui-editCheckActionWidget-attribution .oo-ui-icon-robot' ).length > 0, 'AI attribution icon' );
 
-	// Parse the message as MediaWiki does. The test platform doesn't, and tests run with
-	// uselang=qqx, which doesn't render the link.
-	const linkMsg = mw.messages.get( 'editcheck-attribution-ai-link' ),
-		getHtmlMessage = ve.init.platform.getHtmlMessage;
-	mw.messages.set( 'editcheck-attribution-ai-link', 'Identified by a [$1 machine learning model]' );
-	ve.init.platform.getHtmlMessage = ve.init.mw.Platform.prototype.getHtmlMessage;
-	try {
-		$el = render( { attribution: 'ai', attributionLink: 'https://example.org/model' } );
-	} finally {
-		mw.messages.set( 'editcheck-attribution-ai-link', linkMsg );
-		ve.init.platform.getHtmlMessage = getHtmlMessage;
-	}
+	$el = render( { attribution: 'human' } );
+	assert.strictEqual( attributionText( $el ), ve.msg( 'editcheck-attribution-human' ), 'Human attribution' );
+	assert.true( $el.find( '.ve-ui-editCheckActionWidget-attribution .oo-ui-icon-userAvatar' ).length > 0, 'Human attribution icon' );
+
+	$el = render( {
+		attribution: 'ai',
+		attributionLabel: $( '<span>' ).text( 'Identified by a ' ).append( $( '<a>' ).attr( 'href', 'https://example.org/model' ).text( 'small model' ) )
+	} );
+	assert.strictEqual( attributionText( $el ), 'Identified by a small model', 'AI attribution with a specific label' );
 	assert.strictEqual(
 		$el.find( '.ve-ui-editCheckActionWidget-attribution a' ).attr( 'href' ),
 		'https://example.org/model',
-		'AI attribution with a link'
+		'AI attribution label keeps its link'
 	);
+	assert.true( $el.find( '.ve-ui-editCheckActionWidget-attribution .oo-ui-icon-robot' ).length > 0, 'AI attribution icon with a specific label' );
 
-	$el = render( { attribution: 'human' } );
-	assert.strictEqual( attributionText( $el ), ve.msg( 'editcheck-attribution-human' ), 'Human attribution' );
+	$el = render( { attribution: 'human', attributionLabel: 'Reported by a bot operator' } );
+	assert.strictEqual( attributionText( $el ), 'Reported by a bot operator', 'Human attribution with a specific label' );
+	assert.true( $el.find( '.ve-ui-editCheckActionWidget-attribution .oo-ui-icon-userAvatar' ).length > 0, 'Human attribution icon with a specific label' );
+
+	$el = render( { attributionLabel: 'Ignored' } );
+	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-attribution' ).length, 0, 'No attribution without a type, even with a label' );
 
 	$el = render( { suggestion: true } );
 	assert.strictEqual( $el.find( '.ve-ui-editCheckActionWidget-overflowMenu' ).length, 0, 'No overflow menu unless requested' );

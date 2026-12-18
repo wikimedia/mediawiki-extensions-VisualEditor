@@ -25,11 +25,11 @@ mw.editcheck.RequiredTemplateParamEditCheck.static.defaultConfig = ve.extendObje
 	showAsSuggestion: false
 } );
 
-mw.editcheck.RequiredTemplateParamEditCheck.static.title = 'Template has missing parameters';
+mw.editcheck.RequiredTemplateParamEditCheck.static.title = 'Add missing details';
 
 mw.editcheck.RequiredTemplateParamEditCheck.static.name = 'requiredTemplateParam';
 
-mw.editcheck.RequiredTemplateParamEditCheck.static.description = 'The template is missing some required parameters.';
+mw.editcheck.RequiredTemplateParamEditCheck.static.description = 'This template is missing required information. Fill it in so the template displays correctly.';
 
 // HACK: Use plain string above so Special:EditChecks can parse.
 const description = mw.editcheck.RequiredTemplateParamEditCheck.static.description;
@@ -38,7 +38,7 @@ mw.editcheck.RequiredTemplateParamEditCheck.static.description = () => $( $.pars
 mw.editcheck.RequiredTemplateParamEditCheck.static.choices = [
 	{
 		action: 'edit',
-		label: 'Edit'
+		label: 'Edit template'
 	},
 	{
 		action: 'dismiss'

@@ -34,7 +34,7 @@ mw.editcheck.SourceVerificationEditCheck.static.name = 'llmSourceVerification';
 mw.editcheck.SourceVerificationEditCheck.static.title = OO.ui.deferMsg( 'editcheck-sourceveri-title' );
 mw.editcheck.SourceVerificationEditCheck.static.description = OO.ui.deferMsg( 'editcheck-sourceveri-description' );
 mw.editcheck.SourceVerificationEditCheck.static.attribution = 'ai';
-mw.editcheck.SourceVerificationEditCheck.static.attributionLink = OO.ui.deferMsg( 'editcheck-sourceveri-footerlink' );
+mw.editcheck.SourceVerificationEditCheck.static.attributionLabel = ve.deferJQueryMsg( 'editcheck-sourceveri-attribution' );
 mw.editcheck.SourceVerificationEditCheck.static.canBeStale = true;
 
 mw.editcheck.SourceVerificationEditCheck.static.choices = [

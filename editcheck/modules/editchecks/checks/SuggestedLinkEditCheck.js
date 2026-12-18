@@ -38,6 +38,7 @@ mw.editcheck.SuggestedLinkEditCheck.static.name = 'suggestedLink';
 mw.editcheck.SuggestedLinkEditCheck.static.title = OO.ui.deferMsg( 'editcheck-suggestedlink-title' );
 mw.editcheck.SuggestedLinkEditCheck.static.description = ve.deferJQueryMsg( 'editcheck-suggestedlink-description' );
 mw.editcheck.SuggestedLinkEditCheck.static.attribution = 'ai';
+mw.editcheck.SuggestedLinkEditCheck.static.attributionLabel = ve.deferJQueryMsg( 'editcheck-suggestedlink-attribution' );
 
 mw.editcheck.SuggestedLinkEditCheck.static.choices = [
 	{

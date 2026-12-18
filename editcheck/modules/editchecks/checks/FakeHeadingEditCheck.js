@@ -27,16 +27,20 @@ mw.editcheck.FakeHeadingEditCheck.static.defaultConfig = ve.extendObject( {}, mw
 	showAsSuggestion: false
 } );
 
-mw.editcheck.FakeHeadingEditCheck.static.title = 'Use real headings';
+mw.editcheck.FakeHeadingEditCheck.static.title = 'Use a real heading';
 
 mw.editcheck.FakeHeadingEditCheck.static.name = 'fakeHeading';
 
-mw.editcheck.FakeHeadingEditCheck.static.description = 'Real headings should be used, not bold text.';
+mw.editcheck.FakeHeadingEditCheck.static.description = 'This bold text looks like a <a href="//www.mediawiki.org/wiki/Help:Suggestion_mode#Heading_format">heading</a>. Turn it into a real heading so readers and screen readers can navigate the article.';
+
+// HACK: Use plain string above so Special:EditChecks can parse.
+const description = mw.editcheck.FakeHeadingEditCheck.static.description;
+mw.editcheck.FakeHeadingEditCheck.static.description = () => $( $.parseHTML( description ) );
 
 mw.editcheck.FakeHeadingEditCheck.static.choices = [
 	{
 		action: 'fix',
-		label: 'Adjust heading'
+		label: 'Make heading'
 	},
 	{
 		action: 'dismiss'

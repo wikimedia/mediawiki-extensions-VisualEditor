@@ -98,11 +98,13 @@ mw.editcheck.BaseEditCheck.static.description = null;
 mw.editcheck.BaseEditCheck.static.attribution = null;
 
 /**
- * Link to documentation about the model, for 'ai' attribution
+ * Attribution text, to replace the default text of the attribution type
  *
- * @type {string|Function|null} URL, or a function returning one (e.g. OO.ui.deferMsg)
+ * Use it to be more specific, e.g. to name the type of model.
+ *
+ * @type {jQuery|string|Function|OO.ui.HtmlSnippet|null}
  */
-mw.editcheck.BaseEditCheck.static.attributionLink = null;
+mw.editcheck.BaseEditCheck.static.attributionLabel = null;
 
 /**
  * Prompt message of the edit check: a question shown before the actions
@@ -472,13 +474,13 @@ mw.editcheck.BaseEditCheck.prototype.getAttribution = function () {
 };
 
 /**
- * Get the attribution link of the check, if any
+ * Get the attribution text of the check, if any
  *
  * @param {mw.editcheck.EditCheckAction} action
- * @return {string|undefined} URL
+ * @return {jQuery|string|Function|OO.ui.HtmlSnippet|undefined}
  */
-mw.editcheck.BaseEditCheck.prototype.getAttributionLink = function () {
-	return OO.ui.resolveMsg( this.constructor.static.attributionLink ) || undefined;
+mw.editcheck.BaseEditCheck.prototype.getAttributionLabel = function () {
+	return this.constructor.static.attributionLabel || undefined;
 };
 
 /**

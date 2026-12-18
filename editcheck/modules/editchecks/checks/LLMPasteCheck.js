@@ -42,7 +42,7 @@ mw.editcheck.LLMPasteCheck.static.title = OO.ui.deferMsg( 'editcheck-copyvio-llm
 
 mw.editcheck.LLMPasteCheck.static.description = ve.deferJQueryMsg( 'editcheck-copyvio-llm-description' );
 
-mw.editcheck.LLMPasteCheck.static.prompt = null;
+mw.editcheck.LLMPasteCheck.static.prompt = OO.ui.deferMsg( 'editcheck-copyvio-llm-prompt' );
 
 mw.editcheck.LLMPasteCheck.static.keepSuccess = OO.ui.deferMsg( 'editcheck-copyvio-llm-keep-notify' );
 

@@ -16,7 +16,8 @@
  * @param {jQuery} [config.bodyContent] Additional body content, shown after the description
  * @param {string|jQuery|Function|OO.ui.HtmlSnippet} [config.prompt] Question before the actions, at most 2 lines
  * @param {string} [config.attribution] Who or what flagged the issue: 'ai' or 'human'
- * @param {string} [config.attributionLink] Link to model documentation, for 'ai' attribution
+ * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [config.attributionLabel] Attribution text,
+ *  to replace the default text of the attribution type
  * @param {string} [config.icon] Icon name
  * @param {boolean} [config.singleAction] This is the only action shown
  * @param {Object[]} [config.choices] User choices
@@ -104,7 +105,7 @@ mw.editcheck.EditCheckActionWidget = function MWEditCheckActionWidget( config ) 
 		.append( this.message.$element, this.$bodyContent, this.$actions )
 		.addClass( 've-ui-editCheckActionWidget-body' );
 
-	this.attribution = this.buildAttribution( config.attribution, config.attributionLink );
+	this.attribution = this.buildAttribution( config.attribution, config.attributionLabel );
 	if ( this.attribution ) {
 		this.$body.append( this.attribution.$element );
 		// TODO: Give this action a more generic event name
@@ -188,6 +189,17 @@ mw.editcheck.EditCheckActionWidget.static.attributionIcons = {
 	human: 'userAvatar'
 };
 
+/**
+ * Default text for each attribution type
+ *
+ * @static
+ * @type {Object.<string,string>}
+ */
+mw.editcheck.EditCheckActionWidget.static.attributionMessages = {
+	ai: 'editcheck-attribution-ai',
+	human: 'editcheck-attribution-human'
+};
+
 /* Events */
 
 /**
@@ -262,26 +274,20 @@ mw.editcheck.EditCheckActionWidget.prototype.setBodyContent = function ( $conten
  * Build the attribution footer, which says who or what flagged the issue
  *
  * @param {string} [type] 'ai' or 'human'
- * @param {string} [link] Link to model documentation, for 'ai'
+ * @param {jQuery|string|Function|OO.ui.HtmlSnippet} [label] Text to replace the default text of the type
  * @return {OO.ui.MessageWidget|null}
  */
-mw.editcheck.EditCheckActionWidget.prototype.buildAttribution = function ( type, link ) {
-	let label;
-	switch ( type ) {
-		case 'ai':
-			label = link ?
-				$( ve.htmlMsg( 'editcheck-attribution-ai-link', link ) ) :
-				ve.msg( 'editcheck-attribution-ai' );
-			break;
-		case 'human':
-			label = ve.msg( 'editcheck-attribution-human' );
-			break;
-		default:
-			return null;
+mw.editcheck.EditCheckActionWidget.prototype.buildAttribution = function ( type, label ) {
+	const messageKey = this.constructor.static.attributionMessages[ type ];
+	if ( !messageKey ) {
+		return null;
 	}
 	return new OO.ui.MessageWidget( {
 		icon: this.constructor.static.attributionIcons[ type ],
-		label,
+		// The following messages are used here:
+		// * editcheck-attribution-ai
+		// * editcheck-attribution-human
+		label: label || ve.msg( messageKey ),
 		inline: true,
 		classes: [ 've-ui-editCheckActionWidget-footer', 've-ui-editCheckActionWidget-attribution' ]
 	} );

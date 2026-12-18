@@ -26,9 +26,9 @@ mw.editcheck.MaintenanceTemplateEditCheck.static.defaultConfig = ve.extendObject
 	templates: {}
 } );
 
-mw.editcheck.MaintenanceTemplateEditCheck.static.title = 'Maintenance template';
+mw.editcheck.MaintenanceTemplateEditCheck.static.title = 'Fix flagged issue';
 
-mw.editcheck.MaintenanceTemplateEditCheck.static.description = 'Act on this maintenace template?';
+mw.editcheck.MaintenanceTemplateEditCheck.static.description = 'This content needs improvement. Read the notice, fix what it asks for, and then mark it as fixed.';
 
 mw.editcheck.MaintenanceTemplateEditCheck.static.name = 'maintenanceTemplate';
 
@@ -37,7 +37,7 @@ mw.editcheck.MaintenanceTemplateEditCheck.static.attribution = 'human';
 mw.editcheck.MaintenanceTemplateEditCheck.static.choices = [
 	{
 		action: 'delete',
-		label: OO.ui.deferMsg( 'visualeditor-contextitemwidget-label-remove' )
+		label: 'Resolve'
 	},
 	{
 		action: 'dismiss'
