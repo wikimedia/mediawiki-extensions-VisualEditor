@@ -44,7 +44,7 @@ ve.ui.EditCheckScrollIntoViewWidget = function VeUiEditCheckScrollIntoViewWidget
 	this.attentionActive = false;
 	this.suppressed = false;
 	this.visible = false;
-	this.updateDebounced = ve.debounce( this.update.bind( this ), 300 );
+	this.updateDebouncedInternal = ve.debounce( this.update.bind( this ), 300 );
 
 	// Events
 	this.showButton.connect( this, { click: [ 'emit', 'showClick' ] } );
@@ -272,6 +272,18 @@ ve.ui.EditCheckScrollIntoViewWidget.prototype.setSuppressed = function ( suppres
 ve.ui.EditCheckScrollIntoViewWidget.prototype.setOutsideSectionState = function ( state ) {
 	this.outsideSectionState = state || null;
 	this.updateDebounced();
+};
+
+/**
+ * Request an update, but on desktop, only debounce when button is not already visible
+ * or data is incomplete
+ */
+ve.ui.EditCheckScrollIntoViewWidget.prototype.updateDebounced = function () {
+	if ( !OO.ui.isMobile() && this.trackedElements.size && this.visible ) {
+		this.update();
+	} else {
+		this.updateDebouncedInternal();
+	}
 };
 
 /**
