@@ -164,7 +164,6 @@
 	"editcheck-experimental-subheading-suggestion": "Suggestion expérimentale pour les tests",
 	"editcheck-experimental-subheading-check": "Vérification d'édition expérimentale pour les tests",
 	"editcheck-attribution-ai": "Identifié par un modèle d'apprentissage automatique",
-	"editcheck-attribution-ai-link": "Identifié par un [$1 modèle d'apprentissage automatique]",
 	"editcheck-attribution-human": "Signalé par un contributeur",
 	"editcheck-overflowmenu-label": "Plus d’options",
 	"editcheck-suggestionfeedback-label-experimental": "Afficher les suggestions expérimentales",
