@@ -115,7 +115,7 @@
 	"editcheck-disambiguation-description": "Questo collegamento rimanda a una [{{int:editcheck-disambiguation-descriptionlink}} pagina di disambiguazione]. Aiuta i lettori a trovare l'argomento giusto collegandosi a una pagina più specifica.",
 	"editcheck-headinglevel-description": "Questa intestazione potrebbe saltare un livello. Utilizza il [{{int:editcheck-headinglevel-descriptionlink}} livello di intestazione] corretto per aiutare i lettori a comprendere la struttura dell'articolo.",
 	"editcheck-leadlength-title": "Accorcia l'introduzione",
-	"editcheck-leadlength-reject-appropriate": "La lunghezza è appropriata per questo articolo",
+	"editcheck-leadlength-reject-appropriate": "La lunghezza è appropriata per questa voce",
 	"editcheck-leadlength-reject-uncertain": "Non so come renderlo più breve",
 	"editcheck-leadlength-reject-other": "Altro",
 	"editcheck-leadlength-thank": "Grazie per aver tenuto conto della lunghezza della sezione principale!",
