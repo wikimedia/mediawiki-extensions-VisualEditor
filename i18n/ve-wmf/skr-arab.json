@@ -1,11 +1,26 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"tag-editcheck-newcontent-description": "EditCheck سمجھدا اے جو ورقے تے نواں مواد شامل کیتا ڳیا",
+	"tag-editcheck-newreference-description": "ورقے تے حوالہ شامل کیتا ڳیا",
+	"tag-editcheck-references-description": "EditCheck سمجھدا اے جو حوالے دی لوڑ ہو سڳدی ہئی",
+	"tag-editcheck-references-activated-description": "EditCheck سمجھدا اے جو حوالے دی لوڑ ہو سڳدی ہئی، تے UI ݙکھایا ڳیا",
 	"tag-visualeditor": "[[{{MediaWiki:visualeditor-descriptionpagelink}}|دیدآلی تبدیلی]]",
+	"tag-visualeditor-description": "[[{{MediaWiki:visualeditor-descriptionpagelink}}|بصری مدیر]] ورت تے کیتی ڳئی ترمیم",
+	"tag-visualeditor-needcheck-description": "[[{{MediaWiki:visualeditor-descriptionpagelink}}|بصری مدیر]] ورت تے کیتی ڳئی ترمیم جتھاں نظام سُنڄاݨا جو وکی عبارت اچ ممکنہ طور تے غیر ارادی تبدیلیاں ہن۔",
+	"tag-visualeditor-wikitext": "2017 ماخذ ترمیم",
+	"tag-visualeditor-wikitext-description": "2017 وکی عبارت مدیر ورت تے کیتی ڳئی ترمیم",
+	"tag-visualeditor-switched-description": "صارف بصری مدیر ورت تے ترمیم شروع کیتی، ول وکی عبارت مدیر تے بدلی ڳیا۔",
+	"visualeditor-feedback-link": "Project:VisualEditor/Feedback",
+	"visualeditor-feedback-tool": "ایں سافٹ ویئر بارے رائے ݙیوو",
+	"visualeditor-help-label": "صارف رہنما پڑھو",
 	"visualeditor-welcomedialog-action": "لکھݨ شروع کرو",
+	"visualeditor-welcomedialog-content": "کوئی وی ترمیم کر سڳدا اے، تے ہر بہتری مدد کریندی اے۔",
+	"visualeditor-welcomedialog-content-thanks": "دنیا کوں ودھیک ڳولݨ اچ مدد کرݨ دا شکریہ!",
 	"visualeditor-welcomedialog-switch": "ماخذ ایڈیٹر تے سوئچ کرو",
 	"visualeditor-welcomedialog-switch-ve": "دیدآلی ایڈیٹر تے سوئچ کرو",
 	"visualeditor-welcomedialog-title": "$2 وچ {{GENDER:$1|ست بسم اللہ}}"

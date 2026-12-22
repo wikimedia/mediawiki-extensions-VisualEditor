@@ -8,7 +8,8 @@
 			"Daimona Eaytoy",
 			"Valepert",
 			"Matroz",
-			"Littleleaflindenleaves"
+			"Littleleaflindenleaves",
+			"GpieroMW"
 		]
 	},
 	"editcheck-dialog-action-no": "No",
@@ -23,5 +24,6 @@
 	"editcheck-dialog-addref-success-notify": "Grazie per aver aggiunto una fonte!",
 	"editcheck-dialog-addref-title": "Aggiungi una fonte",
 	"editcheck-dialog-title": "Prima della pubblicazione",
-	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)"
+	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)",
+	"tag-editcheck-reference-decline-other-description": "Il suggerimento di EditCheck di aggiungere una fonte è stato rifiutato per un altro motivo."
 }

@@ -1,7 +1,25 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
-	}
+	},
+	"editcheck-dialog-action-no": "نئیں",
+	"editcheck-dialog-action-yes": "ہا",
+	"editcheck-dialog-addref-reject-question": "تساں حوالہ کیوں نئیں شامل کریندے پئے؟",
+	"editcheck-dialog-addref-reject-irrelevant": "میکوں نئیں لڳدا جو حوالے میݙی تبدیلی نال متعلق ہن",
+	"editcheck-dialog-addref-reject-common-knowledge": "جیڑھی معلومات میں شامل کریندا پیاں او عام طور تے ڄاݨی ویندی ہے",
+	"editcheck-dialog-addref-reject-uncertain": "میکوں یقین کائنی جو کیڑھا حوالہ شامل کراں",
+	"editcheck-dialog-addref-reject-other": "ٻیا",
+	"editcheck-dialog-addref-title": "حوالہ شامل کرو",
+	"editcheck-dialog-title": "شائع کرݨ توں پہلے",
+	"tag-editcheck-reference-decline-common-knowledge": "ترمیم جانچ (حوالے) رد کیتی ڳئی (عام علم)",
+	"tag-editcheck-reference-decline-common-knowledge-description": "EditCheck حوالہ عام علم دے طور تے رد کیتا ڳیا",
+	"tag-editcheck-reference-decline-irrelevant": "ترمیم جانچ (حوالے) رد کیتی ڳئی (غیر متعلقہ)",
+	"tag-editcheck-reference-decline-irrelevant-description": "ترمیم جانچ دا حوالہ غیر متعلق سمجھ تے مسترد کیتا ڳیا",
+	"tag-editcheck-reference-decline-other": "ترمیم جانچ (حوالے) مسترد (ٻیا)",
+	"tag-editcheck-reference-decline-other-description": "ترمیم جانچ دا حوالہ غیر درج وجہ پاروں مسترد کیتا ڳیا",
+	"tag-editcheck-reference-decline-uncertain": "ترمیم جانچ (حوالے) مسترد (غیر یقینی)",
+	"tag-editcheck-reference-decline-uncertain-description": "ترمیم جانچ دا حوالہ غیر یقینی ہووݨ پاروں مسترد کیتا ڳیا"
 }
