@@ -1,11 +1,46 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"visualeditor-mwlanguagevariant-disabled": "متبادل تبدیلی غیر فعال",
+	"visualeditor-mwlanguagevariant-filter": "متبادل $1 تئیں فلٹر تھی ڳئے ہن",
 	"visualeditor-mwlanguagevariant-name": "زبان دا ناں:$1",
+	"visualeditor-mwlanguagevariant-oneway": "ہک طرفہ تبدیلی: $1",
+	"visualeditor-mwlanguagevariant-twoway": "زبان تبدیلی: $1",
+	"visualeditor-mwlanguagevariant-unknown": "زبان متبادل",
+	"visualeditor-mwlanguagevariantcontextitem-flag-describe": "ایہ بیان شدہ قاعدہ ہے۔",
+	"visualeditor-mwlanguagevariantcontextitem-flag-hidden": "ایہ لُکیا قاعدہ ہے۔",
+	"visualeditor-mwlanguagevariantcontextitem-flag-title": "ایہ قاعدہ صفحہ عنوان کوں متاثر کریندا ہے۔",
+	"visualeditor-mwlanguagevariantcontextitem-rule-code-label": "زبان کوڈ",
+	"visualeditor-mwlanguagevariantcontextitem-rule-invalid-language-label": "<em>غیر درست</em>",
 	"visualeditor-mwlanguagevariantcontextitem-rule-name-label": "زبان",
 	"visualeditor-mwlanguagevariantcontextitem-rule-text-from-label": "ماخذ",
-	"visualeditor-mwlanguagevariantcontextitem-title-name": "زبان دا ناں"
+	"visualeditor-mwlanguagevariantcontextitem-rule-text-to-label": "منزل",
+	"visualeditor-mwlanguagevariantcontextitem-rule-text-twoway-label": "ٹیکسٹ",
+	"visualeditor-mwlanguagevariantcontextitem-title-disabled": "متبادل تبدیلی غیر فعال",
+	"visualeditor-mwlanguagevariantcontextitem-title-filter": "متبادل فلٹر",
+	"visualeditor-mwlanguagevariantcontextitem-title-name": "زبان دا ناں",
+	"visualeditor-mwlanguagevariantcontextitem-title-oneway": "ہک طرفہ تبدیلی قاعدہ",
+	"visualeditor-mwlanguagevariantcontextitem-title-twoway": "زبان تبدیلی قاعدہ",
+	"visualeditor-mwlanguagevariantcontextitem-title-unknown": "زبان متغیر",
+	"visualeditor-mwlanguagevariantinspector-disabled-placeholder": "متغیر تبدیلی توں محفوظ متن",
+	"visualeditor-mwlanguagevariantinspector-filter-langs-label": "زباناں",
+	"visualeditor-mwlanguagevariantinspector-filter-langs-placeholder": "زبان کوڈ",
+	"visualeditor-mwlanguagevariantinspector-filter-text-label": "مواد",
+	"visualeditor-mwlanguagevariantinspector-filter-text-placeholder": "فلٹر کیتا متن",
+	"visualeditor-mwlanguagevariantinspector-oneway-add-button": "نواں کیس جوڑو",
+	"visualeditor-mwlanguagevariantinspector-oneway-clear-button": "کیس ہٹاؤ",
+	"visualeditor-mwlanguagevariantinspector-oneway-from-text-placeholder": "ماخذ متن",
+	"visualeditor-mwlanguagevariantinspector-oneway-to-text-placeholder": "متغیر متن",
+	"visualeditor-mwlanguagevariantinspector-title-disabled": "متغیر تبدیلی غیر فعال",
+	"visualeditor-mwlanguagevariantinspector-title-filter": "متغیر فلٹر",
+	"visualeditor-mwlanguagevariantinspector-title-name": "زبان دا ناں",
+	"visualeditor-mwlanguagevariantinspector-title-oneway": "ہک طرفہ تبدیلی اصول",
+	"visualeditor-mwlanguagevariantinspector-title-twoway": "زبان تبدیلی اصول",
+	"visualeditor-mwlanguagevariantinspector-twoway-add-button": "نواں کیس جوڑو",
+	"visualeditor-mwlanguagevariantinspector-twoway-clear-button": "کیس ہٹاؤ",
+	"visualeditor-mwlanguagevariantinspector-twoway-text-placeholder": "متغیر متن"
 }

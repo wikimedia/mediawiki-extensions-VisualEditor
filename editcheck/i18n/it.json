@@ -8,7 +8,8 @@
 			"McDutchie",
 			"Pierpao",
 			"Valepert",
-			"Littleleaflindenleaves"
+			"Littleleaflindenleaves",
+			"GpieroMW"
 		]
 	},
 	"editchecks": "Controlli di modifica",
@@ -27,6 +28,7 @@
 	"editcheck-dialog-scroll-into-view": "Vedi suggerimenti",
 	"editcheck-dialog-success-suggestion": "Suggerimento completato!",
 	"editcheck-dialog-success-check": "Controllo completato!",
+	"editcheck-dialog-publish-path-message": "Puoi pubblicare questa modifica ora oppure cercare altri aspetti da migliorare.",
 	"editcheck-dialog-action-view-more-suggestions": "Mostra altro",
 	"editcheck-dialog-action-publish": "Pubblica",
 	"editcheck-dialog-addref-description": "Aiuta i lettori a capire da dove provengono queste informazioni aggiungendo una fonte.",
@@ -68,6 +70,7 @@
 	"editcheck-tone-description": "Altri utenti spesso modificano questo tipo di formulazione, dicendo che il tono è sbilanciato. [{{int:editcheck-tone-descriptionlink}} Ulteriori informazioni]",
 	"editcheck-tone-footer": "Identificato utilizzando un [{{int:editcheck-tone-footerlink}} modello BERT]",
 	"editcheck-tone-title-acted": "Revisione del tono",
+	"editcheck-tone-description-acted": "Fai attenzione alle espressioni adulatorie, denigratorie, vaghe, stereotipate o che supportano uno specifico punto di vista.",
 	"editcheck-tone-reject-appropriate": "Il tono è appropriato",
 	"editcheck-tone-reject-uncertain": "Non sono certo di come rivedere il tono",
 	"editcheck-tone-reject-other": "Altro",
@@ -80,10 +83,12 @@
 	"editcheck-sourceveri-footer": "Questo è un suggerimento generato automaticamente da [{{int:editcheck-sourceveri-footerlink}} AI Source Verifier].",
 	"editcheck-sourceveri-reject-irrelevant": "Il suggerimento è irrilevante. La fonte conferma questa affermazione.",
 	"editcheck-sourceveri-reject-valid-nofix": "Il suggerimento è valido, ma non lo risolverò subito.",
+	"editcheck-sourceveri-reject-other": "Altro",
 	"editcheck-yearlink-title": "Correggi il collegamento all'anno",
 	"editcheck-yearlink-description": "Il collegamento punta a un anno diverso da quello indicato nel testo. Aiutaci a rendere la voce più precisa aggiornando in modo tale che coincidano l'anno mostrato e quello collegato.",
 	"editcheck-yearlink-action-use": "Usa $1",
 	"editcheck-action-update-link": "Aggiorna collegamento",
+	"editcheck-action-merge-links": "Unisci collegamenti",
 	"editcheck-action-remove-link": "Rimuovi collegamento",
 	"editcheck-action-dismiss": "Nascondi",
 	"editcheck-suggestedlink-title": "Aggiungi un collegamento",
@@ -103,9 +108,13 @@
 	"editcheck-disambiguation-title": "Collega una pagina più specifica",
 	"editcheck-disambiguation-description": "Questo collegamento rimanda a una [{{int:editcheck-disambiguation-descriptionlink}} pagina di disambiguazione]. Aiuta i lettori a trovare l'argomento giusto collegandosi a una pagina più specifica.",
 	"editcheck-leadlength-title": "Migliorare la leggibilità",
+	"editcheck-leadlength-reject-appropriate": "La lunghezza è appropriata per questa voce",
+	"editcheck-leadlength-reject-uncertain": "Non so come renderlo più breve",
 	"editcheck-leadlength-reject-other": "Altro",
+	"editcheck-leadlength-thank": "Grazie per aver tenuto conto della lunghezza della sezione principale!",
 	"editcheck-image-caption-title": "Aggiungi didascalia immagine",
 	"editcheck-image-caption-description": "Questa immagine non ha una didascalia. Aiuta i lettori a capire perché l'immagine è rilevante aggiungendo una [{{int:editcheck-image-caption-descriptionlink}} breve didascalia].",
+	"editcheck-reject-description": "Illustra agli altri autori le motivazioni della tua scelta.",
 	"editcheck-review-title": "Rivedi modifiche",
 	"editcheck-specialeditchecks-info": "Le configurazioni relative ai controlli di modifica si trovano su [[MediaWiki:Editcheck-config.json]]. Consultare per la documentazione [https://www.mediawiki.org/wiki/Edit_check/Configuration Edit check/Configuration].",
 	"editcheck-specialeditchecks-imported-configs": "Importato da $1",
@@ -123,5 +132,7 @@
 	"editcheck-suggestionfeedback-label-about": "Informazioni sui suggerimenti",
 	"editcheck-suggestionfeedback-label-report": "Segnala un problema",
 	"editcheck-experimental-subheading-check": "Verifica di modifica sperimentale per il test",
-	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)"
+	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)",
+	"tag-editcheck-reference-decline-other-description": "Il suggerimento di EditCheck di aggiungere una fonte è stato rifiutato per un altro motivo.",
+	"communityconfiguration-editcheck-description": "Definisci le condizioni che attivano i controlli sulle modifiche e i suggerimenti e stabilisci a chi vengono mostrati."
 }
