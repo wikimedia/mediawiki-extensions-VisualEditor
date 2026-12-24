@@ -38,7 +38,7 @@
 	"editcheck-dialog-discoverability-message": "Zde je několik návrhů, jak vylepšit tento článek. Jsou to nepovinné úkoly s průvodcem, které můžete splnit nebo odmítnout.",
 	"editcheck-dialog-action-nothanks": "Ne, děkuji",
 	"editcheck-dialog-toggle": "Přepnout viditelnost",
-	"editcheck-dialog-addref-description": "Pomozte čtenářům pochopit, odkud vámi přidaná informace pochází, tím, že přidáte referenci.",
+	"editcheck-dialog-addref-description": "Tento text nemá zdroj. Přidejte referenci, abyste pomohli čtenářům ověřit tuto informaci.",
 	"editcheck-dialog-addref-reject-question": "Z jakého důvodu nepřidáváte žádnou referenci?",
 	"editcheck-dialog-addref-reject-description": "Ostatní wikipedisté by rádi věděli více o tom, proč jste se {{GENDER:|rozhodl|rozhodla|rozhodl(a)}} nepřidat žádnou referenci.",
 	"editcheck-dialog-addref-reject-irrelevant": "Nemyslím si, že reference je pro mou změnu relevantní",

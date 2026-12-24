@@ -23,7 +23,7 @@
 	"tag-visualeditor": "Visuell Ännerung",
 	"tag-visualeditor-description": "Ännerung, déi mam [[{{MediaWiki:visualeditor-descriptionpagelink}}|Visuellen Editeur]] gemaach gouf",
 	"tag-visualeditor-needcheck": "Visuell änneren: Nokucken",
-	"tag-visualeditor-needcheck-description": "Ännerung déi mam  [[{{MediaWiki:visualeditor-descriptionpagelink}}|visuellen Editeur]] gemaach gouf a wou de System eventuell net gewollten Ännerunge gemaach huet.",
+	"tag-visualeditor-needcheck-description": "Ännerung, déi mam [[{{MediaWiki:visualeditor-descriptionpagelink}}|visuellen Editeur]] gemaach gouf a wou de System festgestallt huet, datt am Wikitext eventuell ongewollt Ännerunge gemaach goufen.",
 	"tag-visualeditor-wikitext": "2017-Quelltext-Ännerung",
 	"tag-visualeditor-wikitext-description": "Ännerung, déi mam Wikitext-Editeur-2017 gemaach gouf",
 	"tag-visualeditor-switched": "Visuell Ännerung: Ëmgeschalt",
