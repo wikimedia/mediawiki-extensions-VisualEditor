@@ -8,7 +8,8 @@
 			"Daimona Eaytoy",
 			"Valepert",
 			"Matroz",
-			"Littleleaflindenleaves"
+			"Littleleaflindenleaves",
+			"GpieroMW"
 		]
 	},
 	"editcheck-dialog-action-no": "No",
@@ -38,10 +39,13 @@
 	"editcheck-copyvio-remove-notify": "Grazie per aver contribuito a rendere la conoscenza liberamente accessibile!",
 	"editcheck-tone-title": "Rivedere il tono?",
 	"editcheck-tone-title-acted": "Revisione del tono",
+	"editcheck-tone-description-acted": "Fai attenzione alle espressioni adulatorie, denigratorie, vaghe, stereotipate o che supportano uno specifico punto di vista.",
 	"editcheck-tone-reject-appropriate": "Il tono è appropriato",
 	"editcheck-tone-reject-uncertain": "Non sono certo di come rivedere il tono",
 	"editcheck-tone-reject-other": "Altro",
 	"editcheck-tone-thank": "Grazie per aver preso in considerazione il tono!",
+	"editcheck-reject-description": "Illustra agli altri autori le motivazioni della tua scelta.",
 	"editcheck-review-title": "Rivedi modifiche",
-	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)"
+	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)",
+	"tag-editcheck-reference-decline-other-description": "Il suggerimento di EditCheck di aggiungere una fonte è stato rifiutato per un altro motivo."
 }
