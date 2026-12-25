@@ -8,7 +8,8 @@
 			"Pierpao",
 			"Valepert",
 			"Matroz",
-			"Littleleaflindenleaves"
+			"Littleleaflindenleaves",
+			"GpieroMW"
 		]
 	},
 	"editchecks": "Controlli di modifica",
@@ -53,6 +54,7 @@
 	"editcheck-tone-description": "Altri utenti spesso modificano questo tipo di formulazione, dicendo che il tono è sbilanciato. [{{int:editcheck-tone-descriptionlink}} Ulteriori informazioni]",
 	"editcheck-tone-footer": "Identificato utilizzando un [{{int:editcheck-tone-footerlink}} modello BERT]",
 	"editcheck-tone-title-acted": "Revisione del tono",
+	"editcheck-tone-description-acted": "Fai attenzione alle espressioni adulatorie, denigratorie, vaghe, stereotipate o che supportano uno specifico punto di vista.",
 	"editcheck-tone-reject-appropriate": "Il tono è appropriato",
 	"editcheck-tone-reject-uncertain": "Non sono certo di come rivedere il tono",
 	"editcheck-tone-reject-other": "Altro",
@@ -74,6 +76,7 @@
 	"editcheck-disambiguation-description": "Questo collegamento rimanda a una [{{int:editcheck-disambiguation-descriptionlink}} pagina di disambiguazione]. Aiuta i lettori a trovare l'argomento giusto collegandosi a una pagina più specifica.",
 	"editcheck-image-caption-title": "Aggiungi didascalia immagine",
 	"editcheck-image-caption-description": "Questa immagine non ha una didascalia. Aiuta i lettori a capire perché l'immagine è rilevante aggiungendo una [{{int:editcheck-image-caption-descriptionlink}} breve didascalia].",
+	"editcheck-reject-description": "Illustra agli altri autori le motivazioni della tua scelta.",
 	"editcheck-review-title": "Rivedi modifiche",
 	"editcheck-specialeditchecks-info": "Le configurazioni relative ai controlli di modifica si trovano su [[MediaWiki:Editcheck-config.json]]. Consultare per la documentazione [https://www.mediawiki.org/wiki/Edit_check/Configuration Edit check/Configuration].",
 	"editcheck-specialeditchecks-disabled": "Su questa wiki non sono abilitati i controlli di modifica.",
@@ -89,5 +92,6 @@
 	"editcheck-specialeditchecks-config-default": "Configurazione predefinita",
 	"editcheck-suggestionfeedback-label-about": "Informazioni sui suggerimenti",
 	"editcheck-suggestionfeedback-label-report": "Segnala un problema",
-	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)"
+	"tag-editcheck-reference-decline-other": "Edit Check (citazioni) rifiutato (altro)",
+	"tag-editcheck-reference-decline-other-description": "Il suggerimento di EditCheck di aggiungere una fonte è stato rifiutato per un altro motivo."
 }

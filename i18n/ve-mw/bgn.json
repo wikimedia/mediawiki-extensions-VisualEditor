@@ -6,10 +6,12 @@
 		]
 	},
 	"tooltip-ca-ve-edit": "ای دیمی ایڈیٹ کورتین گۆ دیدارین ایڈیٹ ئا.",
+	"tooltip-ca-editsource": "ای تاکدیم ءِ بُنجاه ءِ کوڈ ءَ رَد و بَدل کورتین",
 	"visualeditor-ca-createlocaldescriptionsource": "جاگه ئی شرح ئی ایزاپه کورتین",
-	"visualeditor-ca-createsource": "بُن ئی متن جۆڑ کورتین",
-	"visualeditor-ca-editsource": "بُن زهی ایڈیٹ",
+	"visualeditor-ca-createsource": "بُنجاه ءِ اَڈ/ جۆڑ کورتین",
+	"visualeditor-ca-editsource": "بُنجاه ءِ گیچّ",
 	"visualeditor-ca-editsource-section": "بُنزهی‌ئین دستکاری",
 	"visualeditor-descriptionpagelink": "Project:دیدارین ایڈیٹگر",
-	"visualeditor-dialog-template-title": "تراشوان"
+	"visualeditor-dialog-template-title": "تراشوان",
+	"visualeditor-wikitext-warning": "شما گِنداری رَد و بَدلوک ءَ کارمرز ءَ کن اِت - [[{{MediaWiki:visualeditor-wikitext-warning-link}}|ویکی‌ٹِکسٹ]] اِدا کار نَکنت. پَہ وتی رَد و بَدلانی بێ‌گْواز و گار بوتین ءَ هَر وهد ءِ کہ لۆٹ اِت بُنجاه ءِ رَد و بَدل کُرتین ءِ سَر ءَ بْرَو اِت، گُڑا مَٹّ کورتین ءِ دُگمه ءِ سَر ءَ بجن اِت."
 }

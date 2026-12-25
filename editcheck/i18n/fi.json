@@ -59,7 +59,7 @@
 	"editcheck-tone-thank": "Kiitos sävyn tarkastamisesta!",
 	"editcheck-yearlink-title": "Korjaa vuosilinkki",
 	"editcheck-yearlink-description": "Tämä linkki johtaa eri vuoteen kuin mitä tekstissä näkyy. Auta parantamaan artikkelin tarkkuutta päivittämällä tekstin ja linkin vuosi vastaamaan toisiaan.",
-	"editcheck-yearlink-action-use": "Käytä $1",
+	"editcheck-yearlink-action-use": "Käytä vuotta $1",
 	"editcheck-action-update-link": "Päivitä linkki",
 	"editcheck-action-remove-link": "Poista linkki",
 	"editcheck-action-dismiss": "Hylkää",
