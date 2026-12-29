@@ -20,7 +20,7 @@ use MediaWiki\Content\Transform\ContentTransformer;
 use MediaWiki\Content\WikitextContent;
 use MediaWiki\Context\DerivativeContext;
 use MediaWiki\Context\RequestContext;
-use MediaWiki\Deferred\LinksUpdate\CategoryLinksTable;
+use MediaWiki\DB\VirtualDomains;
 use MediaWiki\EditPage\EditPage;
 use MediaWiki\EditPage\IntroMessageBuilder;
 use MediaWiki\EditPage\PreloadedContentBuilder;
@@ -200,7 +200,7 @@ class ApiVisualEditor extends ApiBase {
 			return $result;
 		}
 
-		$dbr = $this->connectionProvider->getReplicaDatabase( CategoryLinksTable::VIRTUAL_DOMAIN );
+		$dbr = $this->connectionProvider->getReplicaDatabase( VirtualDomains::LINKS );
 
 		$queryInfo = $this->linksMigration->getQueryInfo( 'categorylinks' );
 		$result['categories'] = $dbr->newSelectQueryBuilder()
