@@ -3,7 +3,7 @@
 namespace MediaWiki\Extension\VisualEditor\Tests\Integration;
 
 use MediaWiki\MainConfigNames;
-use SpecialPageTestBase;
+use MediaWiki\Tests\Specials\SpecialPageTestBase;
 
 /**
  * @group Database
