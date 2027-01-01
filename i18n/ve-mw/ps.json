@@ -160,6 +160,7 @@
 	"visualeditor-dialog-transclusion-required-parameter-dialog-ok": "هرڅنگه چې وي دوام ورکړئ",
 	"visualeditor-dialog-transclusion-required-parameter-dialog-title": "اړين {{PLURAL:$1|ډگر تش دی|ډگرونه تش دي}}",
 	"visualeditor-dialog-transclusion-required-parameter-is-blank": "ډاډه ياست چې د $1 {{PLURAL:$2|ډگر|ډگرونو}} ډکولو پرته دوام ورکړئ؟",
+	"visualeditor-dialog-transclusion-see-template": "کينډۍ د کارنانو له خوا رامنځته شوې او ښايي بشپړ څرگنداوی ونه لري. ښايي په دې [[$2|کينډۍ مخ]] کې زياتي مالومات شتون ولري.",
 	"visualeditor-dialog-transclusion-title-insert-template": "يوه کينډۍ ورټومبل",
 	"visualeditor-dialog-transclusion-title-insert-known-template": "ورټومبل: $1",
 	"visualeditor-dialog-transclusion-title-edit-known-template": "سمون: $1",
